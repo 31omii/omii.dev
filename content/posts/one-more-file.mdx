@@ -1,0 +1,50 @@
+---
+title: "how many files does it take to answer one question?"
+description: "i asked my coding agent where it starts. here’s what happens before it answers."
+date: "2026-12-13"
+published: true
+---
+
+there’s a question in the [myPie readme](https://github.com/31omii/myPie) that i quite like.
+
+> what function runs when i type mypie?
+
+the answer fits on one line. getting a language model to find that line in a folder on my laptop takes a little more work.
+
+## the terminal knows. the model doesn’t.
+
+if i were doing this myself, i’d open `pyproject.toml`, find the entry for the command and follow it to a python file.
+
+the model starts with the question and a list of tools. it can ask to read the file, but the part that actually opens it is a python function running on my machine.
+
+## the interesting bit is the second turn
+
+here’s a tiny version of the loop. i’ve left out streaming and error handling so you can see where the result goes.
+
+```python
+for turn in range(20):
+    reply = model(messages)
+    messages.append(reply)
+    if not reply.tool_calls:
+        break
+    for call in reply.tool_calls:
+        messages.append(run_tool(call))
+```
+
+look at the last line. the output goes back into the conversation. on the next turn, the model can see what was in the file and decide whether to open another one.
+
+try stepping through a typical exchange.
+
+<Counter />
+
+## six tools, one slightly different rule
+
+myPie can list a directory, find files, search their contents, read a file, check its details and run a shell command.
+
+i’m quite happy for it to read my project while i wait. for a shell command i want to see the exact thing it plans to run first.
+
+## how long is too long?
+
+i put a limit of twenty turns on the loop. if the answer to a one-line question takes twenty turns, i’d rather stop and see what kept sending it back.
+
+the full [agent loop](https://github.com/31omii/myPie/blob/main/src/agent/loop.py) is short enough to read over tea. there’s also a [project page](/projects/mypie) if you want the quick version.
