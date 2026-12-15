@@ -1,0 +1,32 @@
+# Dependencies and local package cache. Commit package.json and pnpm-lock.yaml.
+node_modules/
+.pnpm-store/
+
+# Next.js, TypeScript and Vercel recreate these on each machine.
+/.next/
+/out/
+/.vercel/
+*.tsbuildinfo
+/next-env.d.ts
+
+# Private settings and feedback. The blank example is safe to share.
+.env*
+!.env.example
+/.feedback/
+
+# Keep scans and working files here. Commit the WebPs under public/art/.
+/originals/
+
+# Local checks and diagnostics
+/coverage/
+/screenshots/
+/playwright-report/
+/test-results/
+*.log
+.eslintcache
+
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
