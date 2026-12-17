@@ -22,20 +22,11 @@ export default async function Detail({ params }: Props) {
     prev = projects[index - 1],
     next = projects[index + 1];
   return (
-    <article className="flex flex-col py-8">
+    <article className="reading flex flex-col">
       <Back />
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <h1 className="text-4xl text-black">{p.name}</h1>
-        <span
-          className={
-            "rounded-sm border px-1.5 py-0.5 text-[10px] " +
-            (["done", "live"].includes(p.status)
-              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-              : "border-zinc-300 text-zinc-600")
-          }
-        >
-          {p.status}
-        </span>
+        <h1 data-perch="title">{p.name}</h1>
+        <span className="text-sm text-zinc-500">{p.status}</span>
       </div>
       <p className="mb-8 max-w-2xl text-base leading-relaxed text-zinc-600">
         {p.description}
@@ -46,7 +37,7 @@ export default async function Detail({ params }: Props) {
           ["for", p.audience],
         ].map(([label, value]) => (
           <div key={label} className="flex min-w-0 gap-3">
-            <dt className="w-16 shrink-0 text-zinc-400">{label}</dt>
+            <dt className="w-16 shrink-0 text-pen">{label}</dt>
             <dd className="text-zinc-600">{value}</dd>
           </div>
         ))}

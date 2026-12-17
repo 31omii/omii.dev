@@ -26,8 +26,9 @@ function Collections() {
                 <span key={src}>
                   <Image
                     fill
+                    loading="eager"
                     alt=""
-                    sizes="(max-width:559px) 112px,164px"
+                    sizes="(max-width:559px) 142px,164px"
                     src={src}
                     className="object-cover"
                   />
@@ -42,22 +43,24 @@ function Collections() {
 }
 export default function Sketches() {
   return (
-    <div className="max-w-2xl py-8">
-      <h1 className="mb-4 text-2xl font-medium tracking-tight">sketches</h1>
-      <figure className="text-sm text-zinc-500 text-pretty">
+    <div className="index-page">
+      <h1 className="index-title" data-perch="sketches">
+        Sketches
+      </h1>
+      <figure className="index-intro text-pretty">
         <blockquote>
           “Mujhko marne ke baad famous karke Van Gogh banaalo”
         </blockquote>
-        <figcaption className="mt-1 text-xs">
+        <figcaption className="mt-2 text-sm">
           —{" "}
           <a
-            className="underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-zinc-950 hover:decoration-current"
+            className="underline-offset-4 hover:underline"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Yashraj on Apple Music"
             href="https://music.apple.com/in/artist/yashraj/1530263031"
           >
-            yashraj
+            Yashraj
           </a>
         </figcaption>
       </figure>

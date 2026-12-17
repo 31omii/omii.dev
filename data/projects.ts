@@ -24,7 +24,7 @@ export const projects: Project[] = [
     summary:
       "A terminal agent that searches a codebase, reads files and explains how the pieces fit together.",
     description:
-      "i wanted to know what a coding agent actually does between two messages. so i wrote one in python.",
+      "I wanted to know what a coding agent actually does between two messages. So I wrote one in Python.",
     type: "terminal assistant",
     audience: "developers finding their way around a repo",
     features: [
@@ -44,7 +44,7 @@ export const projects: Project[] = [
     summary:
       "A convolutional neural network that identifies six metals from thermal images as they cool.",
     description:
-      "six metals, a thermal camera and a slightly unusual way to work out what’s on the table.",
+      "Six metals, a thermal camera and a slightly unusual way to work out what’s on the table.",
     type: "thermal image classifier",
     audience: "researchers working on industrial monitoring",
     features: [
@@ -66,7 +66,7 @@ export const projects: Project[] = [
     summary:
       "A race simulator that predicts the finishing order from historical F1 sessions, tyre wear and pit stops.",
     description:
-      "tyres wear out, the fuel load drops and a pit stop can undo an afternoon of good laps.",
+      "Tyres wear out, the fuel load drops and a pit stop can undo an afternoon of good laps.",
     type: "race simulator",
     audience: "people who love the strategy side of f1",
     features: [
@@ -86,7 +86,7 @@ export const projects: Project[] = [
     summary:
       "An interactive grid where a reinforcement learning agent learns to navigate around obstacles.",
     description:
-      "a tiny grid where you pick the start, the finish and every obstacle in between.",
+      "A tiny grid where you pick the start, the finish and every obstacle in between.",
     type: "q-learning visualizer",
     audience: "anyone curious about reinforcement learning",
     features: [

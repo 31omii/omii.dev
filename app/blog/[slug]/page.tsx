@@ -24,10 +24,12 @@ export default async function Article({ params }: Props) {
     p = posts().find((p) => p.slug === slug);
   if (!p) notFound();
   return (
-    <article className="flex flex-col">
+    <article className="reading flex flex-col">
       <Back blog />
-      <h1 className="mb-4 max-w-3/4 text-4xl wrap-break-word">{p.title}</h1>
-      <time dateTime={p.date} className="mb-2 text-lg text-zinc-500">
+      <h1 className="mb-4 wrap-break-word" data-perch="article">
+        {p.title}
+      </h1>
+      <time dateTime={p.date} className="mb-1 font-mono text-pen">
         {pretty(p.date)}
       </time>
       <p className="mb-8 text-xs text-zinc-500">
