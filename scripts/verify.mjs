@@ -255,6 +255,37 @@ try {
   await p.waitForURL(url("/projects"));
   await press("h", "/");
   assert(!(await p.locator(".curtain").isVisible()));
+  const scene = () =>
+    p.locator(".sky canvas").last().getAttribute("data-scene");
+  const firstScene = await scene();
+  const sequence = new Set([firstScene]);
+  // Headless Chromium keeps tabs visible, so dispatch the same visibility events.
+  for (let i = 0; i < 2; i++) {
+    const before = await scene();
+    await p.evaluate(() => {
+      Object.defineProperty(document, "hidden", {
+        configurable: true,
+        value: true,
+      });
+      document.dispatchEvent(new Event("visibilitychange"));
+      Reflect.deleteProperty(document, "hidden");
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await p.waitForFunction(
+      (previous) =>
+        document.querySelector(".sky canvas:last-child")?.dataset.scene !==
+        previous,
+      before,
+    );
+    await p.waitForFunction(
+      () => document.querySelectorAll(".sky canvas").length === 1,
+    );
+    sequence.add(await scene());
+    assert(!(await p.locator(".curtain").isVisible()));
+  }
+  const sky = p.locator(".sky canvas");
+  await sky.hover();
+  assert(await sky.evaluate((el) => el.matches(":hover")));
   for (const ignoreCache of [false, true]) {
     const cdp = await p.context().newCDPSession(p);
     await Promise.all([
@@ -266,8 +297,15 @@ try {
     await p.waitForTimeout(650);
     await p.keyboard.press("Escape");
     await p.waitForSelector(".curtain", { state: "hidden" });
+    sequence.add(await scene());
     await cdp.detach();
   }
+  assert.equal(
+    sequence.size,
+    5,
+    "Tab returns and both reload modes should cycle across five scenes",
+  );
+  console.log("Scenes", [...sequence].join(", "));
   for (const path of ["/blog", "/projects", "/sketches", "/"]) {
     await p.locator('.topnav a[href="' + path + '"]').click();
     await p.waitForURL(url(path));
