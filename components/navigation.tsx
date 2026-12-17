@@ -2,13 +2,12 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { profile } from "@/data/profile";
 
-function LocalTime() {
+export function LocalTime({ zone }: { zone: string }) {
   const [time, setTime] = useState("");
   useEffect(() => {
     const clock = new Intl.DateTimeFormat("en-GB", {
-      timeZone: profile.timeZone,
+      timeZone: zone,
       hour: "2-digit",
       minute: "2-digit",
     });
@@ -16,21 +15,17 @@ function LocalTime() {
     tick();
     const timer = window.setInterval(tick, 1000);
     return () => clearInterval(timer);
-  }, []);
-  return (
-    <div className="local-time">
-      {profile.location} <span aria-hidden>·</span> <time>{time}</time>
-    </div>
-  );
+  }, [zone]);
+  return <time>{time}</time>;
 }
 
 const pages = [
   ["h", "Home", "/"],
-  ["b", "Blog", "/blog"],
   ["p", "Projects", "/projects"],
+  ["b", "Blog", "/blog"],
   ["s", "Sketches", "/sketches"],
 ];
-export function Navigation() {
+export function Navigation({ name }: { name: string }) {
   const path = usePathname(),
     router = useRouter();
   useEffect(() => {
@@ -60,16 +55,23 @@ export function Navigation() {
       window.removeEventListener("keydown", key);
     };
   }, [router]);
+  if (path === "/") return null;
   return (
     <header className="mast">
-      <div className="identity">
-        <Link href="/" data-perch="name">
-          {profile.name}
-        </Link>
-        <LocalTime />
-      </div>
-      <nav aria-label="Main" className="topnav">
-        {pages.map(([k, label, href]) => (
+      <Link className="identity" href="/" data-perch="name">
+        {name}
+      </Link>
+      <NavLinks path={path} />
+    </header>
+  );
+}
+
+export function NavLinks({ path }: { path: string }) {
+  return (
+    <nav aria-label="Main" className="topnav">
+      {pages
+        .filter(([k]) => k !== "h" || path !== "/")
+        .map(([k, label, href]) => (
           <Link
             key={k}
             href={href}
@@ -84,8 +86,7 @@ export function Navigation() {
             <kbd aria-hidden="true">{k}</kbd>
           </Link>
         ))}
-      </nav>
-    </header>
+    </nav>
   );
 }
 function Letters({ art }: { art: string }) {

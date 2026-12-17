@@ -194,7 +194,7 @@ export function Gallery({ group }: { group: Collection }) {
     <div className="sketch-gallery">
       <div className="collection-heading">
         <Link
-          className="text-zinc-500 hover:text-black"
+          className="text-zinc-500 hover:text-ink"
           href={"/sketches#" + group.id}
         >
           ← all sketches

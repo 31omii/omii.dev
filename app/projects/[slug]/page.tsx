@@ -43,7 +43,7 @@ export default async function Detail({ params }: Props) {
         ))}
       </dl>
       <section className="mb-8">
-        <h2 className="mb-3 text-lg text-black">what it does</h2>
+        <h2 className="mb-3 text-lg text-ink">what it does</h2>
         <ul className="space-y-2 text-sm text-zinc-600">
           {p.features.map((f) => (
             <li key={f} className="flex gap-2">

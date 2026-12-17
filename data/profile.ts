@@ -13,7 +13,7 @@ export const profile = {
   age: "" as string | number,
   description:
     "Sarthak Jogdand, a robotics student in Pune. Computer vision, coding agents, a little Formula 1 and some sketches.",
-  location: "Pune, IN",
+  location: "Pune, India",
   timeZone: "Asia/Kolkata",
   intro: "I like figuring out how things",
   trigger: "work",
@@ -21,8 +21,8 @@ export const profile = {
     "Sometimes it’s a robot. Sometimes it’s a decision on the Ferrari pit wall.",
   current: {
     name: "myPie",
-    prefix: "Lately I’ve been working on",
-    suffix: ", a coding agent that runs in my terminal.",
+    prefix: "Building",
+    suffix: ", a coding agent for my terminal.",
     period: "personal project",
     href: "/projects/mypie",
     paragraphs: [
@@ -34,9 +34,8 @@ export const profile = {
   experience: [
     {
       name: "CSIR–IMMT",
-      prefix: "I spent the summer at",
-      suffix:
-        " in Bhubaneswar, trying to tell metals apart by watching them cool.",
+      prefix: "Previously at",
+      suffix: ", studying how metals cool.",
       period: "may – jul 2026",
       href: "/projects/thermal-metals",
       paragraphs: [
@@ -48,8 +47,8 @@ export const profile = {
   ] as Story[],
   education: {
     name: "RSCOE",
-    prefix: "I’m studying automation and robotics at",
-    suffix: " in Pune. I graduate in 2027.",
+    prefix: "Studying automation and robotics at",
+    suffix: ".",
     period: "class of 2027",
     paragraphs: [
       "I’m doing a B.Tech at JSPM’s Rajarshi Shahu College of Engineering, with a minor in computer science.",
@@ -63,12 +62,12 @@ export const profile = {
   projects,
   sketches,
   featured: ["f1-leaderboard", "path-planning"],
+  projectsIntro: "I’ve also built",
   about: [
-    "A while ago I wanted to know how much a single pit stop could change a race. I ended up going through lap times, tyre compounds and weather data.",
-    "Mostly, it was a good excuse to watch more Formula 1.",
+    "I went looking for an answer to one question. How much can a single pit stop change a race?",
+    "A lot of lap times, tyre data and weather reports later, I had a simulator.",
   ],
-  interests:
-    "Away from my laptop, I’m usually watching a race or playing cricket.",
+  interests: "Away from my laptop, I’m usually watching F1 or playing cricket.",
   footer: "P.S. I still think Ferrari have a chance.",
   email: "theomiipatil@gmail.com",
   github: "https://github.com/31omii",

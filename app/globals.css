@@ -3,15 +3,22 @@
 @theme {
   --font-sans: "Geist Variable", Arial, sans-serif;
   --font-mono: "SFMono-Regular", Consolas, monospace;
-  --color-ink: #1b1b1c;
-  --color-paper: #fdfdfc;
-  --color-pen: #1f2126;
-  --color-rule: #e6e6e4;
-  --color-zinc-500: #4f4f56;
-  --color-zinc-600: #3b3b42;
-  --color-zinc-700: #2f2f35;
+  --font-display: Georgia, "Times New Roman", serif;
+  --color-ink: #f0efe9;
+  --color-paper: #111214;
+  --color-pen: #e5dfb4;
+  --color-rule: #323337;
+  --color-zinc-200: #343539;
+  --color-zinc-300: #55565b;
+  --color-zinc-400: #88898f;
+  --color-zinc-500: #a2a2a5;
+  --color-zinc-600: #bdbdbe;
+  --color-zinc-700: #d5d4d1;
+  --color-zinc-800: #e4e3df;
+  --color-zinc-950: #faf9f6;
 }
 body {
+  color-scheme: dark;
   background: var(--color-paper);
   color: var(--color-ink);
   font: 400 0.875rem/1.7 var(--font-sans);
@@ -31,7 +38,7 @@ textarea {
   border-radius: 2px;
 }
 ::selection {
-  background: #dce6ff;
+  background: #e5dfb4;
   color: #172753;
 }
 
@@ -371,10 +378,10 @@ textarea {
 }
 .sketch-controls button:disabled {
   cursor: default;
-  color: #c7c4bf;
+  color: #56575a;
 }
 .sketch-controls button:enabled:hover {
-  color: #09090b;
+  color: var(--color-ink);
   transform: translateY(2px);
 }
 .sketch-controls button:first-child:enabled:hover {
@@ -406,7 +413,7 @@ html:has(dialog[open]) {
   left: 0;
   right: 0;
   height: 1px;
-  background: #b0b0b3;
+  background: #6c6d72;
   transform-origin: center;
   transform: scaleX(0);
   transition: transform 0.44s cubic-bezier(0.65, 0, 0.35, 1);
@@ -432,7 +439,7 @@ html:has(dialog[open]) {
 .glint::before {
   content: attr(data-copy);
   display: inline-block;
-  color: #878787;
+  color: #fffbe5;
   white-space: nowrap;
   animation: hold-type 2.3s linear infinite;
 }
@@ -606,7 +613,7 @@ html:has(dialog[open]) {
 .prose {
   min-width: 0;
   overflow-wrap: anywhere;
-  color: #2f2f35;
+  color: var(--color-zinc-600);
 }
 .prose p {
   line-height: 1.75;
@@ -614,7 +621,7 @@ html:has(dialog[open]) {
 .prose :is(h1, h2, h3, h4, h5, h6) {
   width: fit-content;
   font: 550 1.35rem/1.35 var(--font-sans);
-  color: #09090b;
+  color: var(--color-ink);
   font-weight: 500;
   margin: 2rem 0 0.75rem;
   padding-bottom: 0.5rem;
@@ -624,14 +631,14 @@ html:has(dialog[open]) {
 }
 .prose pre,
 .prose :not(pre) > code {
-  border: 1px solid #e4e4e7;
+  border: 1px solid var(--color-rule);
   border-radius: 4px;
   font-size: 0.875rem;
   line-height: 1.25rem;
-  color: #09090b;
+  color: var(--color-ink);
 }
 .prose pre {
-  background: #e4e4e733;
+  background: #1b1c20;
   padding: 1rem;
   overflow: auto;
   margin: 1rem 0;
@@ -660,7 +667,7 @@ html:has(dialog[open]) {
 .prose blockquote {
   margin: 1rem 0;
   padding-left: 1rem;
-  border-left: 2px solid #d4d4d8;
+  border-left: 2px solid #54555a;
 }
 .prose table {
   border-collapse: collapse;
@@ -670,7 +677,7 @@ html:has(dialog[open]) {
 }
 .prose :is(td, th) {
   padding: 0.5rem;
-  border: 1px solid #e4e4e7;
+  border: 1px solid var(--color-rule);
 }
 .prose img {
   margin: 1rem 0;

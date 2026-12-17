@@ -7,7 +7,7 @@ type Props = {
   work: Story[];
   projects: Story[];
   about: string[];
-  interests: string;
+  projectsIntro: string;
 };
 function ProjectName({ name, index }: { name: string; index: number }) {
   const [expanded, setExpanded] = useState(index % 2 === 0);
@@ -73,7 +73,7 @@ export function Curiosity({
   );
 }
 
-export function HomeStory({ work, projects, about, interests }: Props) {
+export function HomeStory({ work, projects, about, projectsIntro }: Props) {
   const [active, setActive] = useState(-1);
   const [pinned, pin] = useState(-1);
   const reduced = useReducedMotion();
@@ -153,7 +153,7 @@ export function HomeStory({ work, projects, about, interests }: Props) {
         ))}
         {projects.length > 0 && (
           <p>
-            Two other projects are{" "}
+            {projectsIntro}{" "}
             {projects.map((project, i) => (
               <span key={project.name}>
                 {i > 0 && (i === projects.length - 1 ? " and " : ", ")}
@@ -163,7 +163,6 @@ export function HomeStory({ work, projects, about, interests }: Props) {
             .
           </p>
         )}
-        <p>{interests}</p>
       </div>
       <div id="story" aria-live="polite">
         {current >= 0 && (
@@ -180,7 +179,7 @@ export function HomeStory({ work, projects, about, interests }: Props) {
               initial={false}
               animate={{ opacity: i === current + 1 ? 1 : 0 }}
               transition={{ duration: reduced ? 0 : 0.15, ease: "easeOut" }}
-              className="min-w-0 self-start space-y-2 wrap-break-word [grid-area:1/1] aria-hidden:absolute aria-hidden:inset-x-0 aria-hidden:pointer-events-none aria-hidden:select-none"
+              className="min-w-0 self-start space-y-1 wrap-break-word [grid-area:1/1] aria-hidden:absolute aria-hidden:inset-x-0 aria-hidden:pointer-events-none aria-hidden:select-none"
             >
               {paragraphs.map((p, j) => (
                 <p key={j}>{p}</p>
