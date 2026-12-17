@@ -1,3 +1,6 @@
+# Check ignored paths with git status --short --ignored (marked !!).
+# Keep this file, readme.md and .env.example in Git.
+
 # Dependencies and local package cache. Commit package.json and pnpm-lock.yaml.
 node_modules/
 .pnpm-store/
@@ -25,7 +28,8 @@ node_modules/
 *.log
 .eslintcache
 
-# OS and editor metadata
+# OS and editor metadata. Keep shared VS Code tasks and extensions available.
+/.vscode/settings.json
 .DS_Store
 Thumbs.db
 Desktop.ini
