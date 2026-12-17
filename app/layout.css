@@ -1,4 +1,3 @@
-/* One column and masthead for every route, including the reader and gallery. */
 .site {
   --nav-height: 76px;
   --gap: 40px;
@@ -20,10 +19,7 @@
   margin-bottom: var(--gap);
   background: color-mix(in srgb, var(--color-paper) 92%, transparent);
   backdrop-filter: blur(15px);
-  border-bottom: 1px solid var(--color-rule);
-  transition:
-    background-color 0.3s,
-    border-color 0.3s;
+  transition: background-color 0.3s;
 }
 .identity,
 .index-title,
@@ -44,7 +40,7 @@
   align-items: center;
 }
 .topnav {
-  gap: clamp(20px, 4vw, 36px);
+  gap: clamp(29px, 4vw, 36px);
   color: var(--color-zinc-600);
   font-size: 16px;
 }
@@ -64,27 +60,25 @@
 }
 .mast kbd {
   position: absolute;
-  left: 50%;
-  top: calc(50% + 12px);
+  left: calc(100% + 5px);
+  top: 50%;
+  color: var(--gold);
   font: 12px/1.3 var(--font-mono);
   letter-spacing: 0;
   pointer-events: none;
   opacity: 0;
-  translate: -50% -4px;
+  translate: -4px -50%;
   transition:
     opacity 0.2s,
     translate 0.22s;
 }
-.identity kbd {
-  top: 100%;
-}
 .mast :is(a, button):is(:hover, :focus-visible) kbd {
-  translate: -50% 0;
+  translate: 0 -50%;
   opacity: 1;
 }
 .theme-switch {
-  gap: 6px;
-  width: 3.8em;
+  justify-content: center;
+  width: 26px;
   height: 38px;
 }
 .theme-switch svg {
@@ -99,16 +93,44 @@
 :root[data-theme="light"] .sun {
   display: none;
 }
+/* The homepage has the original open layout. Inner pages share a reading column. */
+.site:has(.home) {
+  --art-height: min(76svh, 53vw);
+  --top: clamp(70px, 18svh, 220px);
+  width: 100%;
+  margin: 0;
+  padding: var(--top) 8vw 70px max(10vw, (100vw - 1170px) / 2);
+  min-height: 100svh;
+}
+.site:has(.home) .mast {
+  position: relative;
+  height: auto;
+  margin-bottom: 28px;
+  background: none;
+  backdrop-filter: none;
+}
+.site:has(.home) .identity {
+  font-size: clamp(24px, 2.3vw, 30px);
+  font-weight: 440;
+}
+.site:has(.home) .topnav {
+  font-size: clamp(16px, 1.35vw, 20px);
+  gap: clamp(30px, 2.5vw, 40px);
+}
 .home {
+  max-width: min(49vw, 610px);
   color: var(--color-zinc-600);
-  font: 400 clamp(19px, 2.4vw, 23px)/1.5 var(--font-sans);
-  letter-spacing: -0.022em;
+  font: 400 clamp(21px, 2vw, 28px)/1.35 var(--font-sans);
+  letter-spacing: -0.025em;
 }
 .hello {
-  margin-bottom: 24px;
+  margin-bottom: 26px;
 }
-.bio p + p {
-  margin-top: 0.3em;
+.postscript {
+  color: var(--color-zinc-500);
+  font-size: max(15px, 0.68em);
+  margin-top: 0.5em;
+  line-height: 1.45;
 }
 .trigger,
 .story-link,
@@ -135,7 +157,7 @@
 }
 .story-link[data-active],
 .trigger[aria-expanded="true"] {
-  color: var(--color-pen);
+  color: var(--coral);
 }
 .story-link[data-active]::before,
 .trigger[aria-expanded="true"]::before {
@@ -167,12 +189,23 @@
   margin-bottom: 7px;
 }
 .story-meta b {
-  color: var(--color-pen);
+  color: var(--coral);
   font-weight: 500;
 }
 .contact {
-  margin-top: 32px;
+  margin-top: 36px;
   font-size: 16px;
+}
+@media (min-width: 1201px) {
+  .home {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(min(78svh, 54vw) * 0.6);
+  }
+  .contact {
+    margin-top: auto;
+    padding-top: 36px;
+  }
 }
 .social {
   gap: 13px;
@@ -208,43 +241,41 @@
   opacity: 1;
   translate: -50% 0;
 }
+/* Keep the flower heads clear of the navigation and the reading column. */
 .botanical {
   position: fixed;
-  right: -1vw;
-  bottom: -2svh;
-  height: min(62svh, 41vw);
-  aspect-ratio: 600/680;
   pointer-events: none;
   z-index: -1;
+  aspect-ratio: 660/720;
   color: var(--color-ink);
-  opacity: 0.34;
+  stroke-width: 1.22;
+  opacity: 0.36;
+  overflow: hidden;
+  transition: color 0.3s;
 }
-.botanical svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.15;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.botanical .fine {
+  opacity: 0.56;
+  stroke-width: 0.92;
 }
-.botanical .veins {
-  opacity: 0.58;
-  stroke-width: 0.85;
+.site:has(.home) .botanical {
+  height: var(--art-height);
+  right: -2vw;
+  top: calc(var(--top) + 46px);
+}
+.site:has(.index-page) .botanical {
+  width: clamp(230px, calc((100vw - 748px) * 0.53), 480px);
+  right: -1vw;
+  bottom: 0;
+  opacity: 0.25;
+  stroke-width: 1.7;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .botanical .stem {
+  .site:has(.home) .botanical path {
     stroke-dasharray: 1;
-    animation: trace 1.85s cubic-bezier(0.3, 0.5, 0.4, 1) both;
-    animation-delay: inherit;
+    animation: draw var(--duration) calc(0.24s + var(--start))
+      cubic-bezier(0.33, 0.45, 0.4, 1) both;
   }
-  .leaf,
-  .bloom {
-    animation: unfurl 1.25s ease-out both;
-  }
-  @keyframes trace {
+  @keyframes draw {
     from {
       stroke-dashoffset: 1;
     }
@@ -252,15 +283,32 @@
       stroke-dashoffset: 0;
     }
   }
-  @keyframes unfurl {
-    from {
-      opacity: 0;
-      transform: scale(0.4) rotate(-12deg);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1) rotate(0);
-    }
+}
+@media (max-width: 1200px) {
+  .site:has(.home) {
+    --top: clamp(60px, 13svh, 160px);
+    --art-height: min(48svh, 55vw);
+    padding-left: 8vw;
+  }
+  .home {
+    max-width: min(60vw, 580px);
+  }
+  .site:has(.home) .botanical {
+    top: auto;
+    right: -3vw;
+    bottom: -3svh;
+    stroke-width: 1.75;
+  }
+  .site:has(.index-page) {
+    position: relative;
+    min-height: 100svh;
+    padding-bottom: 245px;
+  }
+  .site:has(.index-page) .botanical {
+    position: absolute;
+    bottom: 0;
+    right: calc(-1 * var(--gutter));
+    stroke-width: 2.2;
   }
 }
 .index-title {
@@ -278,28 +326,7 @@
   gap: 16px;
   border-top: 1px solid var(--color-rule);
   padding: 24px 0;
-}
-.index-row::before,
-.collection::before {
-  content: "";
-  position: absolute;
-  inset: 0 -8px;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--color-paper);
-  opacity: 0.68;
-  mask-image: linear-gradient(
-    90deg,
-    transparent,
-    #000 5%,
-    #000 95%,
-    transparent
-  );
-}
-.index-row,
-.collection {
   position: relative;
-  isolation: isolate;
 }
 .index-row:last-child {
   border-bottom: 1px solid var(--color-rule);
@@ -348,7 +375,7 @@
   transform: translate(3px, -3px);
 }
 .index-row:is(:hover, :focus-within) :is(h2, .index-arrow) {
-  color: var(--color-pen);
+  color: var(--coral);
 }
 .reading {
   font-size: 16px;
@@ -363,32 +390,54 @@
   font-weight: 500;
 }
 
-@media (max-width: 850px) {
-  .botanical {
-    height: min(44svh, 70vw);
-    opacity: 0.26;
-  }
-  .botanical svg {
-    stroke-width: 1.65;
-  }
-}
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .site {
     --nav-height: 68px;
     --gap: 32px;
+    --gutter: clamp(16px, 5vw, 32px);
   }
-  .topnav {
-    gap: clamp(8px, 2.5vw, 16px);
-    font-size: clamp(13px, 3vw, 15px);
+  .site:has(.home) {
+    --top: clamp(42px, 8svh, 82px);
+    --art-height: min(41svh, 78vw);
+    position: relative;
+    width: var(--column);
+    margin-inline-start: var(--gutter);
+    padding: var(--top) 0 calc(var(--art-height) + 28px);
   }
+  .site:has(.home) .mast {
+    margin-bottom: 42px;
+  }
+  .site:has(.home) .botanical {
+    position: absolute;
+    right: calc(-1 * var(--gutter));
+    bottom: 0;
+  }
+  .home {
+    max-width: 100%;
+    font-size: clamp(20px, 4vw, 24px);
+  }
+  .topnav,
+  .site:has(.home) .topnav {
+    gap: clamp(19px, 4vw, 28px);
+    font-size: clamp(13px, 3.1vw, 16px);
+  }
+  .site:has(.home) .identity,
   .identity {
-    font-size: clamp(16px, 4vw, 20px);
+    font-size: clamp(16px, 4.1vw, 22px);
   }
   .theme-switch {
-    gap: 4px;
+    width: 19px;
+  }
+  .theme-switch svg {
+    width: 17px;
+    height: 17px;
   }
   .mast kbd {
-    font-size: 10px;
+    font-size: 9px;
+    left: calc(100% + 2px);
+  }
+  .theme-switch kbd {
+    left: 100%;
   }
   .social {
     gap: 10px;
@@ -396,41 +445,47 @@
   .index-row {
     gap: 8px;
   }
-  .site:has(.home) {
-    position: relative;
-    min-height: 100svh;
-    padding-bottom: min(40svh, 78vw);
-  }
-  .botanical {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    height: min(40svh, 78vw);
-    opacity: 0.4;
-  }
 }
-@media (max-width: 409px) {
-  .theme-switch svg {
-    display: none;
-  }
-  .theme-switch {
-    width: 2.5em;
-  }
-}
-@media (max-width: 370px) {
-  .site {
-    --gutter: 12px;
-  }
-  .topnav {
+@media (max-width: 389px) {
+  .topnav,
+  .site:has(.home) .topnav {
     font-size: 12px;
-    gap: 7px;
+    gap: 17px;
   }
+  .site:has(.home) .identity,
   .identity {
     font-size: 15px;
   }
+  .mast kbd {
+    font-size: 8px;
+    left: calc(100% + 1px);
+  }
+}
+@media (max-width: 359px) {
+  .topnav,
+  .site:has(.home) .topnav {
+    font-size: 11.5px;
+    gap: 15px;
+  }
+  .site:has(.home) .identity,
+  .identity {
+    font-size: 13px;
+  }
+  .site {
+    --gutter: 12px;
+  }
+  .mast kbd {
+    font-size: 7px;
+  }
+  .theme-switch {
+    width: 16px;
+  }
+  .theme-switch kbd {
+    left: calc(100% - 1px);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .index-page > :not(.page-art),
+  .index-page,
   .reading,
   .home,
   .sketch-gallery {

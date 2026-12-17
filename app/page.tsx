@@ -15,7 +15,8 @@ export default function Home() {
         <Curiosity trigger={profile.trigger} roles={profile.roles} />
       </p>
       {profile.age !== "" && <p>{profile.age} years old</p>}
-      <HomeStory work={work} about={[profile.interests, profile.footer]} />
+      <HomeStory work={work} about={[profile.interests]} />
+      <p className="postscript">{profile.footer}</p>
       <footer className="contact">
         <Social />
         {profile.instagramNote && (

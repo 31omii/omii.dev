@@ -1,194 +1,196 @@
 "use client";
-import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
 
-// Five arrangements of three blooms. Each starts at the right edge of the viewport.
-const arrangements = [
+import { usePathname } from "next/navigation";
+import { useEffect, useState, type CSSProperties } from "react";
+
+// Coordinates of the stem joints in the drawing, followed by scale and tilt.
+const sprays = [
   [
-    [124, 285, 75],
-    [277, 107, 61],
-    [409, 345, 65],
+    [153, 442, 0.85, -38],
+    [362, 306, 1.12, -22],
+    [557, 179, 0.72, 6],
   ],
   [
-    [133, 400, 57],
-    [251, 162, 81],
-    [470, 254, 45],
+    [186, 347, 1.08, -26],
+    [372, 467, 0.7, -45],
+    [491, 221, 1, -11],
   ],
   [
-    [105, 246, 66],
-    [278, 132, 70],
-    [333, 421, 57],
+    [165, 456, 0.78, -44],
+    [308, 246, 0.9, -16],
+    [508, 361, 1.12, 5],
   ],
   [
-    [109, 371, 64],
-    [189, 161, 78],
-    [403, 256, 62],
+    [141, 365, 0.8, -20],
+    [351, 334, 1.2, -15],
+    [544, 207, 0.76, 7],
   ],
   [
-    [114, 327, 76],
-    [310, 243, 62],
-    [430, 102, 50],
+    [166, 435, 0.98, -30],
+    [326, 230, 0.82, -20],
+    [530, 372, 1.05, -4],
   ],
 ];
 
-function flower(petals: number) {
-  return (
-    <>
-      {Array.from({ length: petals }, (_, i) => {
-        const n = 100 + Math.sin(i * 5) * 10;
-        const w = 265 / petals;
-        return (
-          <g
-            key={i}
-            transform={`rotate(${(360 * i) / petals + Math.cos(i * 8) * 4}) scale(${w / 30} ${n / 100})`}
-          >
-            <path d="M-6-14 C-18-31 -40-77 -21-96 Q-13-105 -4-98 Q0-95 5-101 C17-116 36-89 26-65 Q22-42 7-14" />
-            <path
-              className="veins"
-              d="M-3-15 Q-16-51 -11-88 M3-16 C13-34 17-63 14-87 M0-16 Q-1-47 4-71 M6-21 Q19-43 22-66 M-7-21 Q-22-55 -20-70 M-16-96l7 5 M10-101l-5 7"
-            />
-          </g>
-        );
-      })}
-      <circle r="16" />
-      {Array.from({ length: 36 }, (_, i) => {
-        const a = i * 2.4,
-          r = Math.sqrt(i) * 2.9;
-        return (
-          <circle
-            key={i}
-            cx={Math.sin(a) * r}
-            cy={Math.cos(a) * r}
-            r={1 + (i % 4) * 0.26}
-          />
-        );
-      })}
-    </>
-  );
-}
-
-function sprig(x: number, y: number, r: number, i: number, variant: number) {
-  const start = 570 + i * 38;
-  const bend = i === 0 ? 40 : i === 1 ? -30 : 74;
-  const dx = 665 - x,
-    dy = start - y;
-  const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
-  const stem = `M665 ${start} Q${x + dx * 0.27 + bend} ${y + dy * 0.74} ${x + 6} ${y + 12}`;
-  return (
-    <g key={i} style={{ animationDelay: i * 0.23 + "s" }}>
-      <path pathLength="1" className="stem" d={stem} />
+function wildflower(
+  [x, y, scale, angle]: number[],
+  index: number,
+  variant: number,
+) {
+  let paths: React.ReactNode[] = [];
+  const delay = index * 0.18;
+  function pen(d: string, start: number, time: number, fine = false) {
+    paths.push(
       <path
-        pathLength="1"
-        className="stem veins"
-        d={stem}
-        transform="translate(2 -2)"
-      />
-      {[0.32, 0.55, 0.76].map((t, j) => {
-        const lx = x + dx * t * t + 2 * t * (1 - t) * (dx * 0.27 + bend);
-        const ly = y + dy * t * t + 2 * t * (1 - t) * dy * 0.74;
-        const side = (i + j + variant) % 2 ? 1 : -1;
-        return (
-          <g
-            key={j}
-            transform={`translate(${lx} ${ly}) rotate(${angle + side * (42 + 9 * j)}) scale(${0.66 + 0.14 * j} ${side * (0.58 + i * 0.1)})`}
-          >
-            <g
-              className="leaf"
-              style={{ animationDelay: 0.55 + (2 - j) * 0.33 + i * 0.25 + "s" }}
-            >
-              {j === 1 ? (
-                <>
-                  <path d="M0 0 Q-40 13-90-10 M-90-10 Q-119-5-113-38 Q-84-36-90-10Z" />
-                  <path
-                    className="veins"
-                    d="M-90-10 Q-107-23-113-38 M-94-10 Q-115-17-113-38 M-90-11l-19 4 M-90-11l4-16"
-                  />
-                </>
-              ) : (
-                <>
-                  <path d="M0 0 Q-65 58-131 13 C-98 16-61-43 0 0Z" />
-                  <path d="M-2 1 Q-49-1-121 13" />
-                  <path
-                    className="veins"
-                    d="M-17 0l-23-13 M-30 1l-25-14 M-49 3l-22-12 M-64 5l-17-8 M-26 1l-15 18 M-46 3l-18 22 M-67 6l-17 19 M-84 8l-15 13"
-                  />
-                </>
-              )}
-            </g>
-          </g>
-        );
-      })}
-      <g
-        transform={`translate(${x} ${y}) rotate(${variant * 29 + i * 64}) scale(${r / 100} ${r / 115})`}
-      >
-        <g className="bloom" style={{ animationDelay: 1.05 + i * 0.26 + "s" }}>
-          {flower(8 + ((variant + i) % 5))}
-        </g>
+        key={paths.length}
+        d={d}
+        className={fine ? "fine" : undefined}
+        pathLength={1}
+        style={
+          {
+            "--start": (start + delay).toFixed(2) + "s",
+            "--duration": time + "s",
+          } as CSSProperties
+        }
+      />,
+    );
+  }
+
+  // Quadratic stems share a starting edge. Sample their tangents for the leaves.
+  const root = 646 - index * 29;
+  const bend = x + 32 + index * 12;
+  const rise = root - (root - y) * 0.2;
+  pen(`M690 ${root} Q${bend} ${rise} ${x} ${y}`, 0, 1.52);
+  pen(
+    `M690 ${root + 5} Q${bend - 8} ${rise + 3} ${x + 3} ${y}`,
+    0.06,
+    1.52,
+    true,
+  );
+  for (let j = 0; j < 3; j++) {
+    const t = 0.28 + j * 0.24;
+    const u = 1 - t;
+    const px = u * u * 690 + 2 * t * u * bend + t * t * x;
+    const py = u * u * root + 2 * t * u * rise + t * t * y;
+    const dir = Math.atan2(
+      u * (rise - root) + t * (y - rise),
+      u * (bend - 690) + t * (x - bend),
+    );
+    const tilt = dir + ((j + index + variant) % 2 ? 1 : -1) * (0.76 + j * 0.13);
+    const len = (112 - 17 * j) * scale;
+    const dx = len * Math.cos(tilt),
+      dy = len * Math.sin(tilt);
+    const leaf = (a: number, b: number) =>
+      `${px + a * dx - b * dy} ${py + a * dy + b * dx}`;
+    const start = t * 1.4;
+    if (j === 2) {
+      pen(
+        `M${px} ${py}q${dx * 0.4} ${dy * 0.23} ${dx} ${dy}Q${leaf(1.22, -0.26)} ${leaf(1.5, 0)} Q${leaf(1.25, 0.2)} ${leaf(1, 0)}`,
+        start,
+        0.7,
+      );
+      pen(
+        `M${leaf(1, 0)} Q${leaf(1.2, -0.09)} ${leaf(1.5, 0)}`,
+        start + 0.33,
+        0.4,
+        true,
+      );
+    } else {
+      pen(
+        `M${px} ${py} C${leaf(0.24, -0.23)} ${leaf(0.68, -0.17)} ${leaf(1, 0)} Q${leaf(0.26, 0.22)} ${px} ${py}`,
+        start,
+        0.85,
+      );
+      pen(
+        `M${px} ${py} Q${leaf(0.4, -0.07)} ${leaf(1, 0)} M${leaf(0.25, -0.02)}L${leaf(0.43, -0.14)} M${leaf(0.47, -0.03)} L${leaf(0.68, 0.07)}`,
+        start + 0.2,
+        0.58,
+        true,
+      );
+    }
+  }
+
+  const stems = paths;
+  paths = [];
+  // Shorter spokes sit in the centre of the loose oval flower head.
+  const count = Math.round(34 * scale);
+  pen("M-6 -1q6 -5 12 0q-6 6 -12 0 M-3 3q4 3 7 0", 1.42, 0.23);
+  pen("M-94 -108C-94 -169 96 -171 94 -107S-94 -47 -94 -108Z", 1.95, 1.25, true);
+  for (let n = 0; n < count; n++) {
+    const a = n * 2.4 + variant * 1.31 + index;
+    const r = Math.sqrt((n + 1) / count);
+    const fx = 95 * r * Math.cos(a);
+    const fy = -109 + 45 * r * Math.sin(a);
+    const start = 1.46 + (n % 7) * 0.065;
+    const size = 4.7 + 1.9 * Math.sin(7 * a);
+    pen(
+      `M0 0 Q${fx * 0.22 + 8 * Math.sin(a * 3)} ${fy * 0.77} ${fx} ${fy}`,
+      start,
+      0.87,
+      n % 3 === 0,
+    );
+    // Draw a small uneven five-petal outline around the tip of each spoke.
+    const petal = (i: number, k: number) =>
+      `${fx + size * k * Math.cos(a + i * Math.PI * 0.4)} ${fy + size * k * 0.86 * Math.sin(a + i * Math.PI * 0.4)}`;
+    let outline = "M" + petal(0, 0.48);
+    for (let i = 0; i < 5; i++)
+      outline += `Q${petal(i + 0.5, 1.65)} ${petal(i + 1, 0.48)}`;
+    pen(outline + "Z", start + 0.84, 0.49);
+  }
+  return (
+    <g key={index}>
+      {stems}
+      <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}>
+        {paths}
       </g>
     </g>
   );
 }
 
-function Illustration({ index }: { index: number }) {
-  return (
-    <motion.svg
-      data-scene={index}
-      viewBox="0 0 600 680"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.55 }}
-    >
-      {arrangements[index].map(([x, y, r], i) => sprig(x, y, r, i, index))}
-    </motion.svg>
-  );
-}
-
-// Keep the sequence across reloads and advance once per visible tab return.
 export function Botanical() {
   const path = usePathname();
-  const [index, setIndex] = useState<number | null>(null);
+  const [variant, setVariant] = useState<number | null>(null);
   useEffect(() => {
-    const key = "omii:flowers";
-    let previous = -1;
-    try {
-      const saved = sessionStorage.getItem(key);
-      if (saved !== null && arrangements[Number(saved)])
-        previous = Number(saved);
-    } catch {
-      /* Storage may be disabled. */
-    }
-    let frame = 0;
-    function next() {
-      previous =
-        previous < 0
-          ? Math.floor(Math.random() * arrangements.length)
-          : (previous + 1) % arrangements.length;
+    let last = Math.floor(Math.random() * sprays.length);
+    function advance() {
+      if (document.hidden) return;
       try {
-        sessionStorage.setItem(key, String(previous));
+        const saved = sessionStorage.getItem("omii:spray");
+        if (saved !== null && sprays[Number(saved)]) last = Number(saved);
+        sessionStorage.setItem(
+          "omii:spray",
+          String((last + 1) % sprays.length),
+        );
       } catch {
-        /* Continue in memory. */
+        /* Private browsing can restrict storage. */
       }
-      setIndex(previous);
+      setVariant(last);
+      last = (last + 1) % sprays.length;
     }
-    function visible() {
-      cancelAnimationFrame(frame);
-      if (!document.hidden) frame = requestAnimationFrame(next);
-    }
-    visible();
-    document.addEventListener("visibilitychange", visible);
+    const frame = requestAnimationFrame(advance);
+    document.addEventListener("visibilitychange", advance);
     return () => {
       cancelAnimationFrame(frame);
-      document.removeEventListener("visibilitychange", visible);
+      document.removeEventListener("visibilitychange", advance);
     };
   }, []);
-  if (path !== "/" || index === null) return null;
+  const home = path === "/";
+  if (!home && !["/projects", "/blog", "/sketches"].includes(path)) return null;
+  const scene = home ? variant : 0;
+  if (scene === null) return null;
   return (
-    <div className="botanical" aria-hidden>
-      <AnimatePresence>
-        <Illustration index={index} key={index} />
-      </AnimatePresence>
-    </div>
+    <svg
+      key={scene}
+      className="botanical"
+      data-scene={scene}
+      aria-hidden="true"
+      viewBox="0 0 660 720"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {sprays[scene].map((joint, i) => wildflower(joint, i, scene))}
+    </svg>
   );
 }

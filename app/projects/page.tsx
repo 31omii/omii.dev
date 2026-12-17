@@ -1,12 +1,10 @@
 import Link from "next/link";
 import { profile } from "@/data/profile";
 import { meta } from "@/lib/site";
-import { PageArt } from "@/components/page-art";
 export const metadata = meta("projects", profile.projectsHeading, "/projects");
 export default function Projects() {
   return (
     <div className="index-page">
-      <PageArt page="projects" />
       <h1 className="index-title" data-perch="projects">
         Projects
       </h1>
