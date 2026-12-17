@@ -25,62 +25,48 @@ function observe(page) {
   });
 }
 try {
-  const p = await b.newPage({ viewport: { width: 1440, height: 950 } });
+  const p = await b.newPage({
+    colorScheme: "light",
+    viewport: { width: 1440, height: 950 },
+  });
   observe(p);
   const url = (path) => base + path;
-  let captureMode = false;
   const goto = async (path) => {
     const res = await p.goto(url(path));
     assert.equal(res.status(), 200, path);
     await p.evaluate(() => document.fonts.ready);
-    if (path !== "/" || p.viewportSize().width !== 1440 || captureMode) {
-      await p.waitForSelector(".curtain:not([hidden])");
-      await p.waitForFunction(
-        () =>
-          document
-            .querySelector(".curtain")
-            .getAnimations()
-            .some((a) => a.currentTime > 320) ||
-          document.querySelector(".curtain").hidden,
-      );
-      await p.keyboard.press("Escape");
-      await p.waitForSelector(".curtain", { state: "hidden" });
-    }
   };
   await goto("/");
-  await p.waitForSelector(".curtain:not([hidden])");
-  await p.waitForTimeout(720);
-  await p.screenshot({ path: "screenshots/intro.png" });
-  assert.equal(await p.locator(".flight[data-state]").count(), 0);
-  captureMode = true;
-  await p.waitForSelector(".curtain", { state: "hidden" });
+  assert.equal(await p.locator(".curtain").count(), 0);
+  await p.locator(".botanical svg").waitFor();
+  assert.equal(await p.locator(".social a").count(), 4);
+  for (const anchor of await p.locator(".social a").all()) {
+    await anchor.hover();
+    const label = anchor.locator("span");
+    assert.equal(
+      await label.innerText(),
+      await anchor.getAttribute("aria-label"),
+    );
+    await p.waitForFunction(
+      (el) => getComputedStyle(el).opacity === "1",
+      await label.elementHandle(),
+    );
+    assert.equal(
+      await label.evaluate((el) => getComputedStyle(el).opacity),
+      "1",
+    );
+  }
+  const theme = () => p.evaluate(() => document.documentElement.dataset.theme);
+  assert.equal(await theme(), "light");
+  await p.locator(".theme-switch").click();
+  assert.equal(await theme(), "dark");
+  await goto("/");
+  assert.equal(await theme(), "dark");
   await p.waitForFunction(
     () =>
       [...document.querySelectorAll(".near-wing use")].filter(
         (el) => el.getBBox().height > 0,
       ).length === 3,
-  );
-  assert.equal(
-    await p
-      .locator(".glint")
-      .first()
-      .evaluate((el) => getComputedStyle(el).animationDuration),
-    "2.3s",
-  );
-  const firstProject = p.locator(".project-name").first();
-  assert.equal(
-    await firstProject.evaluate(
-      (el) => getComputedStyle(el, "::after").transitionDuration,
-    ),
-    "0.44s",
-  );
-  const expanded = await firstProject.getAttribute("data-underline-expanded");
-  await p.waitForFunction(
-    (previous) =>
-      document
-        .querySelector(".project-name")
-        ?.getAttribute("data-underline-expanded") !== previous,
-    expanded,
   );
   await p.waitForFunction(
     () => document.querySelectorAll(".flight[data-state]").length === 3,
@@ -94,11 +80,11 @@ try {
     await link.hover();
     await p.waitForTimeout(420);
     const name = await link.innerText();
-    assert.equal(await p.locator(".vertical b").innerText(), name);
+    assert.equal(await p.locator(".story-meta b").innerText(), name);
     assert.equal(await p.locator("#story [aria-hidden=false]").count(), 1);
     await link.focus();
     await p.keyboard.press("Escape");
-    await p.waitForSelector(".vertical", { state: "hidden" });
+    await p.waitForSelector(".story-meta", { state: "hidden" });
   }
   await p.mouse.move(1, 1);
   await p.locator(".story-link").first().hover();
@@ -127,7 +113,6 @@ try {
     await p.waitForURL(url("/sketches/" + id));
     await p.locator("section button").first().waitFor();
     assert.equal(await p.locator("section button").count(), works.length);
-    assert(!(await p.locator(".curtain").isVisible()));
     await p.locator('main a[href^="/sketches#"]').click();
     await p.waitForURL(url("/sketches#" + id));
   }
@@ -254,9 +239,8 @@ try {
   await p.locator("main article>a").click();
   await p.waitForURL(url("/projects"));
   await press("h", "/");
-  assert(!(await p.locator(".curtain").isVisible()));
   const scene = () =>
-    p.locator(".sky canvas").last().getAttribute("data-scene");
+    p.locator(".botanical svg").last().getAttribute("data-scene");
   const firstScene = await scene();
   const sequence = new Set([firstScene]);
   // Headless Chromium keeps tabs visible, so dispatch the same visibility events.
@@ -273,30 +257,22 @@ try {
     });
     await p.waitForFunction(
       (previous) =>
-        document.querySelector(".sky canvas:last-child")?.dataset.scene !==
+        document.querySelector(".botanical svg:last-child")?.dataset.scene !==
         previous,
       before,
     );
     await p.waitForFunction(
-      () => document.querySelectorAll(".sky canvas").length === 1,
+      () => document.querySelectorAll(".botanical svg").length === 1,
     );
     sequence.add(await scene());
-    assert(!(await p.locator(".curtain").isVisible()));
   }
-  const sky = p.locator(".sky canvas");
-  await sky.hover();
-  assert(await sky.evaluate((el) => el.matches(":hover")));
   for (const ignoreCache of [false, true]) {
     const cdp = await p.context().newCDPSession(p);
     await Promise.all([
       p.waitForEvent("domcontentloaded"),
       cdp.send("Page.reload", { ignoreCache }),
     ]);
-    await p.locator(".curtain:not([hidden]) .kick").waitFor();
-    assert.equal(await p.locator(".curtain .signature").count(), 0);
-    await p.waitForTimeout(650);
-    await p.keyboard.press("Escape");
-    await p.waitForSelector(".curtain", { state: "hidden" });
+    await p.locator(".botanical svg").waitFor();
     sequence.add(await scene());
     await cdp.detach();
   }
@@ -316,7 +292,6 @@ try {
         ),
       ),
     );
-    assert(!(await p.locator(".curtain").isVisible()));
   }
   for (const path of [...blogs, ...projects]) {
     await goto(path);
@@ -367,6 +342,22 @@ try {
       ...sketches.map(({ id }) => "/sketches/" + id),
     ]) {
       await goto(path);
+      if (path === "/") {
+        const name = await p.locator(".identity").boundingBox();
+        const nav = await p.locator(".topnav").boundingBox();
+        assert(
+          nav.x >= name.x + name.width &&
+            Math.abs(nav.y + nav.height / 2 - name.y - name.height / 2) < 2,
+        );
+        assert.equal(await p.locator(".bio a").count(), 2);
+        await p.locator(".theme-switch").click();
+        await p.waitForTimeout(3200);
+        await p.screenshot({
+          path: "screenshots/light-" + width + ".png",
+          fullPage: true,
+        });
+        await p.locator(".theme-switch").click();
+      }
       assert(
         await p.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -406,15 +397,15 @@ try {
   observe(m);
   await m.goto(base);
   await m.waitForTimeout(800);
-  assert(!(await m.locator(".curtain").isVisible()));
+  assert.equal(await m.locator(".curtain").count(), 0);
   const link = m.locator("button.story-link").first();
   await link.tap();
-  await m.locator(".vertical").waitFor();
+  await m.locator(".story-meta").waitFor();
   await link.tap();
-  await m.locator(".vertical").waitFor({ state: "hidden" });
-  const featured = m.locator(".project-link").first();
-  const destination = await featured.getAttribute("href");
-  await featured.tap();
+  await m.locator(".story-meta").waitFor({ state: "hidden" });
+  const workLink = m.locator("a.story-link").first();
+  const destination = await workLink.getAttribute("href");
+  await workLink.tap();
   await m.waitForURL(url(destination));
   await m.goto(base + "/sketches");
   await m.locator(`.collection[id="${sample.id}"]`).tap();
