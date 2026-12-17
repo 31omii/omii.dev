@@ -24,18 +24,19 @@ Open the address printed by Next.js. On this machine, run commands in `Downloads
 | `app/globals.css` | Theme colors, article styling and motion preferences |
 | `components/navigation.tsx`, `components/social.tsx` | Navigation shortcuts, theme control and social icons |
 | `components/home.tsx` | Interactive descriptions on hover, focus and tap |
-| `components/botanical.tsx` | Five line drawings. Each flower uses an x coordinate, y coordinate and radius. |
+| `components/botanical.tsx` | Five botanical studies made of SVG strokes. Edit `sprays` to reposition, resize or tilt the flower heads. |
 | `components/butterflies.tsx` | Butterfly motion and perches |
-| `components/page-art.tsx`, `app/page-art.css` | Full-width animated arcs on Projects, waves on Blogs and loops on Sketches |
 | `app/sketches/page.tsx`, `components/gallery.tsx`, `app/gallery.css` | Collection previews, vertical gallery, blurred fullscreen viewer and arrow keys |
 | `lib/site.ts`, `app/sitemap.ts`, `app/robots.ts` | Metadata, site links and crawling |
 | `app/api/feedback/route.ts` | Feedback validation, rate limiting and delivery |
 
-The shared column, masthead, and responsive spacing live in `app/layout.css`. Change `--column` and `--gutter` there for all routes. Set the accent, highlight and selection colors with `--color-pen`, `--mark` and `--selection` in `app/globals.css`.
+The homepage has a wide layout with the introduction on the left. The inner pages share a reading column. Edit `app/layout.css` to adjust the column, homepage spacing and position of the artwork. A fresh arrangement draws itself on the homepage when you reload or return to the tab. The three section lists share a smaller, static drawing. The gallery and long-form pages stay clear. The smaller P.S. comes from `profile.footer` and stays visible while the work descriptions change.
 
-The name links home. Hover or focus a navigation link to see its shortcut. Use H for Home, P for Projects, B for Blogs, S for Sketches and T to toggle the theme. These shortcuts pause while typing or viewing a drawing. The theme button names the theme it will switch to.
+In `app/globals.css`, `--color-pen` sets the butterfly blue, `--coral` and `--mark` set the text highlight, and `--gold` and `--selection` control shortcut labels and selected text.
 
-The first visit follows the device theme. The sun or moon button saves a preference in local storage. Reloading or returning to the tab advances the flower arrangement using session storage. Enable reduced motion in your device settings for static artwork.
+The name links home. Hover or focus a navigation link to see its shortcut. Use H for Home, P for Projects, B for Blogs, S for Sketches and T to toggle the theme. These shortcuts pause while typing or viewing a drawing. The moon switches to dark mode and the sun switches to light mode.
+
+The first visit follows the device theme. The sun or moon button saves a preference in local storage. Enable reduced motion in your device settings to disable the flying butterflies and motion effects.
 
 ## Add content
 
@@ -60,4 +61,4 @@ With the GitHub integration enabled, keep Vercel’s production branch on `main`
 
 ## Credits
 
-The writing and navigation take cues from [Nihal’s portfolio](https://n1hal.site/). The typography and floral layout draw on [Ronish’s site](https://github.com/ronishrohan/ronish.dev). The flower drawing is original SVG. [Allo](https://github.com/joshpuckett/allo) and [IBM Plex](https://github.com/IBM/plex) are distributed under the SIL Open Font License.
+The writing and navigation take cues from [Nihal’s portfolio](https://n1hal.site/). The typography and botanical line work draw on [Ronish’s site](https://github.com/ronishrohan/ronish.dev). The SVG paths are generated locally. [Allo](https://github.com/joshpuckett/allo) and [IBM Plex](https://github.com/IBM/plex) are distributed under the SIL Open Font License.
