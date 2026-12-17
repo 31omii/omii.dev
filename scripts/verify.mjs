@@ -95,7 +95,20 @@ try {
     await p.waitForURL(url(path));
     await p.waitForTimeout(500);
   };
+  async function checkArt(page) {
+    const art = p.locator(`.page-art[data-art="${page}"]`);
+    await art.waitFor();
+    assert(
+      await art.evaluate((el) =>
+        el
+          .getAnimations({ subtree: true })
+          .some((a) => a.playState === "running"),
+      ),
+      page,
+    );
+  }
   await press("s", "/sketches");
+  await checkArt("sketches");
   assert.equal(await p.locator(".collections a").count(), sketches.length);
   assert.equal(await p.locator(".collection svg").count(), 0);
   assert.deepEqual(
@@ -131,11 +144,11 @@ try {
     () => document.querySelector("#drawings").scrollTop > 30,
   );
   await p.locator("#drawings button:nth-child(2)[data-current=true]").waitFor();
-  assert.equal(
-    await p
-      .locator("#drawings button:nth-child(2) img")
-      .evaluate((el) => getComputedStyle(el).filter),
-    "none",
+  await p.waitForFunction(
+    () =>
+      getComputedStyle(
+        document.querySelector("#drawings button:nth-child(2) img"),
+      ).filter === "none",
   );
   await p.keyboard.press("Enter");
   await p.waitForURL(url(sample.works[1].href));
@@ -166,6 +179,20 @@ try {
   await p.locator("dialog[open]").waitFor();
   assert.equal(await p.locator("dialog p,dialog figcaption").count(), 0);
   assert(await p.locator("dialog img").getAttribute("alt"));
+  assert(
+    await p
+      .locator("dialog")
+      .evaluate((el) =>
+        getComputedStyle(el, "::backdrop").backdropFilter.includes("blur"),
+      ),
+  );
+  assert.equal(
+    await p.locator("dialog img").evaluate((el) => getComputedStyle(el).filter),
+    "none",
+  );
+  await p.locator("dialog img").evaluate((el) => el.decode());
+  await p.waitForTimeout(320);
+  await p.screenshot({ path: "screenshots/drawing-viewer.png" });
   await p.keyboard.press("ArrowLeft");
   await p.waitForURL(url(sample.works[sample.works.length - 1].href));
   await p.keyboard.press("ArrowRight");
@@ -179,6 +206,8 @@ try {
   await p.keyboard.press("Escape");
   await p.locator("dialog").waitFor({ state: "hidden" });
   await press("b", "/blog");
+  await checkArt("blogs");
+  assert.equal(await p.locator("h1").innerText(), "Blogs");
   const blogs = await p
     .locator("article h2 a")
     .evaluateAll((a) => a.map((x) => x.getAttribute("href")));
@@ -213,14 +242,7 @@ try {
   await p.locator("main article>a").first().click();
   await p.waitForURL(url("/blog"));
   await press("p", "/projects");
-  const background = p.locator("canvas.waves");
-  await background.waitFor();
-  const initial = await background.evaluate((canvas) => canvas.toDataURL());
-  await p.mouse.move(1350, 920);
-  await p.waitForTimeout(450);
-  assert(
-    (await background.evaluate((canvas) => canvas.toDataURL())) !== initial,
-  );
+  await checkArt("projects");
   const projects = await p
     .locator("article h2 a")
     .evaluateAll((a) => a.map((x) => x.getAttribute("href")));
@@ -408,6 +430,12 @@ try {
   await workLink.tap();
   await m.waitForURL(url(destination));
   await m.goto(base + "/sketches");
+  assert.equal(
+    await m
+      .locator(".page-art")
+      .evaluate((el) => el.getAnimations({ subtree: true }).length),
+    0,
+  );
   await m.locator(`.collection[id="${sample.id}"]`).tap();
   await m.waitForURL(url(folderPath));
   await m.locator("section button").last().tap();
@@ -416,7 +444,8 @@ try {
     await m.locator("dialog img").getAttribute("src"),
     sample.works.at(-1).src,
   );
-  await m.getByText("close ×").tap();
+  await m.getByRole("button", { name: "Close viewer" }).tap();
+  await m.locator("dialog").waitFor({ state: "hidden" });
   await m.goto(base + "/");
   await m.locator('.topnav a[href="/sketches"]').tap();
   await m.waitForURL(url("/sketches"));
