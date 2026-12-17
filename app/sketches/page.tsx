@@ -51,7 +51,7 @@ export default function Sketches() {
         <figcaption className="mt-2 text-sm">
           —{" "}
           <a
-            className="underline-offset-4 hover:underline"
+            className="transition-colors hover:text-pen underline-offset-4 hover:underline"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Yashraj on Apple Music"

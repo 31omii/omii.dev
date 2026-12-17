@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef, useLayoutEffect } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { Story } from "@/data/profile";
 type Props = {
   work: Story[];
@@ -14,6 +14,7 @@ export function Curiosity({
   trigger: string;
   roles: string;
 }) {
+  const reduced = useReducedMotion();
   const [reveal, show] = useState(false);
   return (
     <>
@@ -31,16 +32,26 @@ export function Curiosity({
       >
         {trigger}
       </button>
-      {!reveal && "."}
-      {reveal && (
-        <span className="reveal" aria-live="polite">
-          {roles.split(" ").map((w, i) => (
-            <span key={i} style={{ animationDelay: i * 45 + "ms" }}>
-              {w}{" "}
-            </span>
-          ))}
-        </span>
-      )}
+      {"."}
+      <AnimatePresence>
+        {reveal && (
+          <motion.span
+            className="reveal"
+            aria-live="polite"
+            style={{ overflow: "hidden" }}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: reduced ? 0 : 0.28 }}
+          >
+            {roles.split(" ").map((w, i) => (
+              <span key={i} style={{ animationDelay: i * 45 + "ms" }}>
+                {w}{" "}
+              </span>
+            ))}
+          </motion.span>
+        )}
+      </AnimatePresence>
     </>
   );
 }
@@ -67,6 +78,7 @@ export function HomeStory({ work, about }: Props) {
   function item(s: Story, i: number) {
     const props = {
       className: "story-link",
+      "data-active": current === i || undefined,
       "aria-controls": "story",
       onPointerEnter: (e: React.PointerEvent) => {
         if (e.pointerType !== "touch") setActive(i);
@@ -118,12 +130,6 @@ export function HomeStory({ work, about }: Props) {
         ))}
       </div>
       <div id="story" aria-live="polite">
-        {current >= 0 && (
-          <span className="story-meta">
-            <b>{work[current].name}</b>
-            {work[current].period}
-          </span>
-        )}
         <div ref={panels} className="story-panels grid">
           {[about, ...work.map((s) => s.paragraphs)].map((paragraphs, i) => (
             <motion.div
@@ -134,6 +140,12 @@ export function HomeStory({ work, about }: Props) {
               transition={{ duration: reduced ? 0 : 0.15, ease: "easeOut" }}
               className="min-w-0 self-start space-y-1 wrap-break-word [grid-area:1/1] aria-hidden:absolute aria-hidden:inset-x-0 aria-hidden:pointer-events-none aria-hidden:select-none"
             >
+              {i > 0 && (
+                <span className="story-meta">
+                  <b>{work[i - 1].name}</b>
+                  {work[i - 1].period}
+                </span>
+              )}
               {paragraphs.map((p, j) => (
                 <p key={j}>{p}</p>
               ))}

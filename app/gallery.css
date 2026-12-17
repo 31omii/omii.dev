@@ -94,11 +94,8 @@
 .site:has(.sketch-gallery) {
   padding-block: 0;
 }
-.site:has(.sketch-gallery) .mast {
-  margin-bottom: 0;
-}
 .sketch-gallery {
-  height: calc(100dvh - var(--nav-height));
+  height: calc(100dvh - var(--nav-height) - var(--gap));
   display: flex;
   flex-direction: column;
 }
@@ -109,7 +106,7 @@
   gap: 10px;
 }
 .collection-heading {
-  padding: clamp(6px, 2vh, 20px) 0;
+  padding-bottom: clamp(6px, 2vh, 20px);
 }
 .collection-heading h1 {
   font-size: clamp(19px, 3vw, 23px);
@@ -142,7 +139,7 @@
 .collection-heading a:hover,
 .sketch-controls button:enabled:hover,
 .viewer button:hover {
-  color: var(--color-ink);
+  color: var(--color-pen);
 }
 .sketch-controls button:enabled:hover {
   translate: 0 2px;

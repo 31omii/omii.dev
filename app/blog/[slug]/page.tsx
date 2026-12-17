@@ -34,7 +34,10 @@ export default async function Article({ params }: Props) {
       </time>
       <p className="mb-8 text-xs text-zinc-500">
         field note · by{" "}
-        <Link className="text-zinc-600 hover:text-zinc-950" href="/">
+        <Link
+          className="text-zinc-600 transition-colors hover:text-pen"
+          href="/"
+        >
           {profile.name}
         </Link>
         {p.updatedAt && (

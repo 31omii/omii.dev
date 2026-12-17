@@ -15,7 +15,6 @@ function toggleTheme() {
 }
 
 const pages = [
-  ["h", "Home", "/"],
   ["p", "Projects", "/projects"],
   ["b", "Blogs", "/blog"],
   ["s", "Sketches", "/sketches"],
@@ -38,11 +37,13 @@ export function Navigation({ name }: { name: string }) {
         el.closest("input,textarea,select,[role=textbox]")
       )
         return;
-      const item = pages.find(([k]) => k === e.key.toLowerCase());
-      if (item) {
-        e.preventDefault();
-        router.push(item[2]);
-      }
+      const shortcut = e.key.toLowerCase();
+      const href =
+        shortcut === "h" ? "/" : pages.find(([k]) => k === shortcut)?.[2];
+      if (!href && shortcut !== "t") return;
+      e.preventDefault();
+      if (href) router.push(href);
+      else toggleTheme();
     }
     window.addEventListener("keydown", key);
 
@@ -50,40 +51,39 @@ export function Navigation({ name }: { name: string }) {
       window.removeEventListener("keydown", key);
     };
   }, [router]);
+  const home = (
+    <Link
+      className="identity"
+      href="/"
+      data-perch="name"
+      aria-keyshortcuts="h"
+      aria-label={name + ", home"}
+    >
+      {name}
+      <kbd aria-hidden="true">[h]</kbd>
+    </Link>
+  );
   return (
     <header className="mast">
-      {path === "/" ? (
-        <h1 className="identity" data-perch="name">
-          {name}
-        </h1>
-      ) : (
-        <Link className="identity" href="/" data-perch="name">
-          {name}
-        </Link>
-      )}
+      {path === "/" ? <h1>{home}</h1> : home}
       <nav aria-label="Main" className="topnav">
-        {pages
-          .filter(([k]) => k !== "h" || path !== "/")
-          .map(([k, label, href]) => (
-            <Link
-              key={k}
-              href={href}
-              aria-current={
-                (href === "/" ? path === "/" : path.startsWith(href))
-                  ? "page"
-                  : undefined
-              }
-              aria-keyshortcuts={k}
-            >
-              {label}
-              <kbd aria-hidden="true">{k}</kbd>
-            </Link>
-          ))}
+        {pages.map(([k, label, href]) => (
+          <Link
+            key={k}
+            href={href}
+            aria-current={path.startsWith(href) ? "page" : undefined}
+            aria-keyshortcuts={k}
+          >
+            {label}
+            <kbd aria-hidden="true">[{k}]</kbd>
+          </Link>
+        ))}
         <button
           className="theme-switch"
           onClick={toggleTheme}
-          aria-label="Switch light and dark theme"
+          aria-keyshortcuts="t"
         >
+          <span className="sr-only">Switch to </span>
           <svg
             aria-hidden
             viewBox="0 0 24 24"
@@ -104,6 +104,9 @@ export function Navigation({ name }: { name: string }) {
               d="M21 13A9 9 0 1 1 11 3a7.4 7.4 0 0 0 10 10Z"
             />
           </svg>
+          <span className="sun">Light</span>
+          <span className="moon">Dark</span>
+          <kbd aria-hidden="true">[t]</kbd>
         </button>
       </nav>
     </header>
