@@ -85,6 +85,7 @@ try {
   await p.waitForFunction(
     () => document.querySelectorAll(".flight[data-state]").length === 3,
   );
+  assert.equal(await p.locator("main img").count(), 0);
   await p.locator("button[aria-expanded]").hover();
   await p.waitForSelector(".reveal");
   await p.mouse.move(1, 1);
@@ -198,7 +199,7 @@ try {
     .evaluateAll((a) => a.map((x) => x.getAttribute("href")));
   assert(blogs.length > 0 && !blogs.includes("/blog/draft"));
   const dates = await p
-    .locator("time")
+    .locator("article time")
     .evaluateAll((ts) => ts.map((t) => t.dateTime));
   assert.deepEqual(dates, [...dates].sort().reverse());
   await p.locator("article h2 a").first().click();
@@ -388,8 +389,9 @@ try {
   );
   await m.getByText("close ×").tap();
   await m.goto(base + "/");
-  await m.locator('[data-perch="photo-0"] a').tap();
-  await m.locator("dialog[open]").waitFor();
+  await m.locator('.topnav a[href="/sketches"]').tap();
+  await m.waitForURL(url("/sketches"));
+  await m.locator(".collections").waitFor();
   assert.deepEqual(errors, []);
   console.log("All checks passed");
 } finally {
