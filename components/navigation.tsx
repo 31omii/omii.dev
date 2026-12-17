@@ -104,8 +104,8 @@ export function Navigation({ name }: { name: string }) {
               d="M21 13A9 9 0 1 1 11 3a7.4 7.4 0 0 0 10 10Z"
             />
           </svg>
-          <span className="sun">Light</span>
-          <span className="moon">Dark</span>
+          <span className="sr-only sun">Light</span>
+          <span className="sr-only moon">Dark</span>
           <kbd aria-hidden="true">[t]</kbd>
         </button>
       </nav>

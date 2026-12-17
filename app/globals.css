@@ -1,14 +1,13 @@
 @import "tailwindcss";
 @import "./layout.css";
 @import "./gallery.css";
-@import "./page-art.css";
 @theme {
   --font-sans: "Allo", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
-  --color-ink: #f1f3f1;
-  --color-paper: #101314;
-  --color-pen: #8edbc6;
-  --color-rule: #303738;
+  --color-ink: #f3f3f2;
+  --color-paper: #101115;
+  --color-pen: #bddbf6;
+  --color-rule: #323339;
   --color-zinc-200: #343539;
   --color-zinc-300: #55565b;
   --color-zinc-400: #88898f;
@@ -20,24 +19,28 @@
 }
 :root {
   color-scheme: dark;
-  --mark: #254a43;
-  --selection: #335e54;
+  --mark: #502c28;
+  --coral: #ff9a80;
+  --gold: #ffda55;
+  --selection: #ffda55;
   --code: #1b1c20;
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --mark: #d5eee5;
-  --selection: #b4e3d3;
+  --mark: #ffe0d6;
+  --coral: #99240e;
+  --gold: #995119;
+  --selection: #ffe49b;
   --code: #efefed;
-  --color-ink: #172322;
+  --color-ink: #191c22;
   --color-paper: #fbfaf7;
-  --color-pen: #096451;
+  --color-pen: #294c76;
   --color-rule: #dcdfda;
   --color-zinc-200: #dededa;
   --color-zinc-300: #bebeb9;
   --color-zinc-400: #71716f;
-  --color-zinc-500: #5e6b67;
-  --color-zinc-600: #485451;
+  --color-zinc-500: #616675;
+  --color-zinc-600: #505360;
   --color-zinc-700: #42423f;
   --color-zinc-800: #222223;
   --color-zinc-950: #101010;
@@ -70,9 +73,7 @@ body {
   .site div,
   .site nav,
   .site article,
-  .site figure,
-  .index-row::before,
-  .collection::before
+  .site figure
 ) {
   transition:
     color 0.25s,
@@ -94,7 +95,7 @@ textarea {
 }
 ::selection {
   background: var(--selection);
-  color: var(--color-ink);
+  color: #24202c;
 }
 
 .story-panels {
