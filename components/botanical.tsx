@@ -41,45 +41,41 @@ function trace(start: number, duration: number) {
   };
 }
 
-function flower(petals: number, start: number) {
+const blossomInk = "color-mix(in srgb, currentColor 42%, #ef7fa3)";
+
+// The shallow notch at each petal tip gives the blossom its five-lobed silhouette.
+function cherryBlossom(start: number) {
   return (
-    <>
-      {Array.from({ length: petals }, (_, i) => {
-        const open = start + 0.1 + (i / petals) * 0.78;
-        const n = 100 + Math.sin(i * 5) * 10;
-        const w = 265 / petals;
+    <g stroke={blossomInk}>
+      {[1, 0.94, 1.03, 0.97, 1.01].map((length, i) => {
+        const open = start + 0.1 + i * 0.156;
         return (
-          <g
-            key={i}
-            transform={`rotate(${(360 * i) / petals + Math.cos(i * 8) * 4}) scale(${w / 30} ${n / 100})`}
-          >
+          <g key={i} transform={`rotate(${72 * i}) scale(1 ${length})`}>
             <path
               {...trace(open, 0.88)}
-              d="M-6-14 C-18-31 -40-77 -21-96 Q-13-105 -4-98 Q0-95 5-101 C17-116 36-89 26-65 Q22-42 7-14"
+              strokeWidth="2.15"
+              d="M-5-9 C-20-23-48-49-41-76 C-38-90-25-100-12-99 Q-7-98 0-85 Q8-100 14-98 C35-96 48-75 40-53 C34-34 17-20 5-9"
             />
             <path
               {...trace(open + 0.34, 0.68)}
               className="veins"
-              d="M-3-15 Q-16-51 -11-88 M3-16 C13-34 17-63 14-87 M0-16 Q-1-47 4-71 M6-21 Q19-43 22-66 M-7-21 Q-22-55 -20-70 M-16-96l7 5 M10-101l-5 7"
+              d="M-4-14 Q-23-41-25-64 M1-19 Q9-52 3-74 M6-18 Q26-42 28-61 M-12-34 Q-22-62-17-78"
             />
           </g>
         );
       })}
-      <circle {...trace(start, 0.38)} r="16" />
-      {Array.from({ length: 36 }, (_, i) => {
-        const a = i * 2.4,
-          r = Math.sqrt(i) * 2.9;
+      <circle {...trace(start, 0.38)} r="9" />
+      {Array.from({ length: 15 }, (_, i) => {
+        const reach = 32 + 7 * Math.sin(i * 5);
+        const time = start + 0.2 + i * 0.041;
         return (
-          <circle
-            {...trace(start + i * 0.015, 0.22)}
-            key={i}
-            cx={Math.sin(a) * r}
-            cy={Math.cos(a) * r}
-            r={1 + (i % 4) * 0.26}
-          />
+          <g key={i} transform={`rotate(${24 * i + 3 * Math.sin(i)})`}>
+            <path {...trace(time, 0.4)} d={`M0-6 Q-4-17 0 ${-reach}`} />
+            <circle {...trace(time + 0.34, 0.22)} cy={-reach} r="2.35" />
+          </g>
         );
       })}
-    </>
+    </g>
   );
 }
 
@@ -100,26 +96,26 @@ function sprig(x: number, y: number, r: number, i: number, variant: number) {
         d={stem}
         transform="translate(2 -2)"
       />
-      {[0.32, 0.55, 0.76].map((t, j) => {
+      {[0.32, 0.49, 0.76].map((t, j) => {
         const leaf = delay + 0.48 + (2 - j) * 0.31;
         const lx = x + dx * t * t + 2 * t * (1 - t) * (dx * 0.27 + bend);
         const ly = y + dy * t * t + 2 * t * (1 - t) * dy * 0.74;
-        const side = (i + j + variant) % 2 ? 1 : -1;
+        const side = j === 1 ? -1 : (i + j + variant) % 2 ? 1 : -1;
         return (
           <g
             key={j}
-            transform={`translate(${lx} ${ly}) rotate(${angle + side * (42 + 9 * j)}) scale(${0.66 + 0.14 * j} ${side * (0.58 + i * 0.1)})`}
+            transform={`translate(${lx} ${ly}) rotate(${angle + side * (42 + 9 * j)}) scale(${j === 1 ? 0.6 : 0.66 + 0.14 * j} ${side * (0.58 + i * 0.1)})`}
           >
             {j === 1 ? (
               <>
                 <path
                   {...trace(leaf, 0.7)}
-                  d="M0 0 Q-40 13-90-10 M-90-10 Q-119-5-113-38 Q-84-36-90-10Z"
+                  d="M0 0 Q-48 14-90-10 M-49 2 Q-73 11-77 31"
                 />
                 <path
-                  {...trace(leaf + 0.3, 0.46)}
-                  className="veins"
-                  d="M-90-10 Q-107-23-113-38 M-94-10 Q-115-17-113-38 M-90-11l-19 4 M-90-11l4-16"
+                  {...trace(leaf + 0.32, 0.65)}
+                  stroke={blossomInk}
+                  d="M-90-10 C-109-4-126-21-114-37 C-96-43-84-26-90-10 Q-107-15-114-37 M-77 31 C-94 37-92 58-79 61 C-65 59-63 39-77 31 Q-84 46-79 61"
                 />
               </>
             ) : (
@@ -143,7 +139,7 @@ function sprig(x: number, y: number, r: number, i: number, variant: number) {
         className="bloom"
         transform={`translate(${x} ${y}) rotate(${variant * 29 + i * 64}) scale(${r / 100} ${r / 115})`}
       >
-        {flower(8 + ((variant + i) % 5), delay + 1.48)}
+        {cherryBlossom(delay + 1.48)}
       </g>
     </g>
   );
