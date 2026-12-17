@@ -432,11 +432,13 @@ try {
             return [x, width, el.offsetTop];
           }),
         );
+      layout ??= geometry;
+      assert.deepEqual(geometry, layout, width + " layout " + path);
       if (path !== "/") {
-        layout ??= geometry;
-        assert.deepEqual(geometry, layout, width + " layout " + path);
+        assert(
+          await p.getByRole("link", { name: "Home", exact: true }).isVisible(),
+        );
       } else {
-        assert(geometry[0][1] > geometry[2][1] || width <= 760);
         await checkArtwork(p);
         const name = await p.locator(".identity").boundingBox();
         const nav = await p.locator(".topnav").boundingBox();

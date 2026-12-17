@@ -30,7 +30,7 @@ Open the address printed by Next.js. On this machine, run commands in `Downloads
 | `lib/site.ts`, `app/sitemap.ts`, `app/robots.ts` | Metadata, site links and crawling |
 | `app/api/feedback/route.ts` | Feedback validation, rate limiting and delivery |
 
-The homepage has a wide layout with the introduction on the left. The inner pages share a reading column. Edit `app/layout.css` to adjust the column, homepage spacing and position of the artwork. A fresh arrangement draws itself on the homepage when you reload or return to the tab. The three section lists share a smaller, static drawing. The gallery and long-form pages stay clear. The smaller P.S. comes from `profile.footer` and stays visible while the work descriptions change.
+Every page uses the same wide header and left-aligned text. In `app/layout.css`, adjust `--top` and `--left` to move the header, `--column` for the reading width and `--art-height` for the lavender. Small screens place the illustration below the text and hide it in the scrollable gallery. The smaller P.S. comes from `profile.footer` and stays visible while the work descriptions change.
 
 The homepage draws a new arrangement on reload or tab return. Navigation keeps the current arrangement in place. Visiting an inner page directly shows the finished artwork.
 

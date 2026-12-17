@@ -1,12 +1,18 @@
+/* Use the same starting point on every route. Keep the text to the left of the stems. */
 .site {
-  --nav-height: 76px;
-  --gap: 40px;
-  --gutter: clamp(20px, 6.15vw, 40px);
-  --column: min(100vw - 2 * var(--gutter), 748px);
-  width: var(--column);
-  margin-inline-start: calc((100vw - var(--column)) / 2);
-  padding-bottom: 64px;
+  --top: clamp(70px, 18svh, 220px);
+  --left: max(10vw, (100vw - 1170px) / 2);
+  --gap: 28px;
+  --nav-height: 38px;
+  --column: min(51vw, 660px);
+  --art-height: min(78svh, 44vw);
+  position: relative;
   isolation: isolate;
+  min-height: 100svh;
+  padding: var(--top) 8vw 70px var(--left);
+}
+.site main {
+  width: min(100%, var(--column));
 }
 .mast {
   height: var(--nav-height);
@@ -17,8 +23,8 @@
   top: 0;
   z-index: 100;
   margin-bottom: var(--gap);
-  background: color-mix(in srgb, var(--color-paper) 92%, transparent);
-  backdrop-filter: blur(15px);
+  background: color-mix(in srgb, var(--color-paper) 95%, transparent);
+  backdrop-filter: blur(14px);
   transition: background-color 0.3s;
 }
 .identity,
@@ -26,12 +32,13 @@
 .reading h1,
 .collection-heading h1 {
   color: var(--color-ink);
-  font: 450 30px/1.25 var(--font-sans);
+  font: 450 clamp(24px, 2vw, 28px)/1.25 var(--font-sans);
   letter-spacing: -0.035em;
 }
 .identity {
-  font-size: 22px;
   display: block;
+  font-size: clamp(24px, 2.3vw, 30px);
+  font-weight: 440;
 }
 .topnav,
 .theme-switch,
@@ -40,9 +47,9 @@
   align-items: center;
 }
 .topnav {
-  gap: clamp(29px, 4vw, 36px);
+  gap: clamp(30px, 2.5vw, 40px);
   color: var(--color-zinc-600);
-  font-size: 16px;
+  font-size: clamp(16px, 1.35vw, 20px);
 }
 .mast a,
 .social a,
@@ -93,32 +100,7 @@
 :root[data-theme="light"] .sun {
   display: none;
 }
-/* The homepage has the original open layout. Inner pages share a reading column. */
-.site:has(.home) {
-  --art-height: min(76svh, 53vw);
-  --top: clamp(70px, 18svh, 220px);
-  width: 100%;
-  margin: 0;
-  padding: var(--top) 8vw 70px max(10vw, (100vw - 1170px) / 2);
-  min-height: 100svh;
-}
-.site:has(.home) .mast {
-  position: relative;
-  height: auto;
-  margin-bottom: 28px;
-  background: none;
-  backdrop-filter: none;
-}
-.site:has(.home) .identity {
-  font-size: clamp(24px, 2.3vw, 30px);
-  font-weight: 440;
-}
-.site:has(.home) .topnav {
-  font-size: clamp(16px, 1.35vw, 20px);
-  gap: clamp(30px, 2.5vw, 40px);
-}
 .home {
-  max-width: min(49vw, 610px);
   color: var(--color-zinc-600);
   font: 400 clamp(21px, 2vw, 28px)/1.35 var(--font-sans);
   letter-spacing: -0.025em;
@@ -242,41 +224,27 @@
   opacity: 1;
   translate: -50% 0;
 }
-/* Keep the flower heads clear of the navigation and the reading column. */
-.site:not(:has(.home, .index-page)) .botanical {
-  display: none;
-}
+/* The drawing stays in place across routes. Only a fresh homepage scene draws in. */
 .botanical {
   position: fixed;
-  pointer-events: none;
-  z-index: -1;
+  right: 0;
+  bottom: -1px;
+  height: var(--art-height);
   aspect-ratio: 660/720;
+  z-index: -1;
+  pointer-events: none;
   color: color-mix(in srgb, var(--color-pen) 68%, var(--color-ink));
+  opacity: 0.43;
   stroke-width: 1.4;
-  opacity: 0.36;
-  overflow: hidden;
   transition: color 0.3s;
+}
+.botanical .fine {
+  opacity: 0.58;
+  stroke-width: 1;
 }
 .botanical .petal {
   fill: currentColor;
   fill-opacity: 0.09;
-}
-.botanical .fine {
-      fill-opacity: 0;
-  opacity: 0.56;
-  stroke-width: 0.92;
-}
-.site:has(.home) .botanical {
-  height: var(--art-height);
-  right: -2vw;
-  top: calc(var(--top) + 46px);
-}
-.site:has(.index-page) .botanical {
-  width: clamp(230px, calc((100vw - 748px) * 0.53), 480px);
-  right: -1vw;
-  bottom: 0;
-  opacity: 0.25;
-  stroke-width: 1.7;
 }
 @media (prefers-reduced-motion: no-preference) {
   .botanical[data-draw] path {
@@ -287,6 +255,7 @@
   @keyframes draw {
     from {
       stroke-dashoffset: 1;
+      fill-opacity: 0;
     }
     to {
       stroke-dashoffset: 0;
@@ -294,30 +263,28 @@
   }
 }
 @media (max-width: 1200px) {
-  .site:has(.home) {
+  .site {
     --top: clamp(60px, 13svh, 160px);
-    --art-height: min(48svh, 55vw);
-    padding-left: 8vw;
+    --left: 8vw;
+    --column: 55vw;
+    --art-height: min(65svh, 40vw);
   }
-  .home {
-    max-width: min(60vw, 580px);
-  }
-  .site:has(.home) .botanical {
-    top: auto;
-    right: -3vw;
-    bottom: -3svh;
+  .botanical {
     stroke-width: 1.75;
   }
-  .site:has(.index-page) {
-    position: relative;
-    min-height: 100svh;
-    padding-bottom: 245px;
+}
+@media (max-width: 1000px) {
+  .site {
+    --art-height: min(40svh, 52vw);
+    --column: 100%;
+    padding-bottom: calc(var(--art-height) + 24px);
   }
-  .site:has(.index-page) .botanical {
+  .botanical {
     position: absolute;
-    bottom: 0;
-    right: calc(-1 * var(--gutter));
-    stroke-width: 2.2;
+    stroke-width: 2;
+  }
+  .site:has(.sketch-gallery) .botanical {
+    display: none;
   }
 }
 .index-title {
@@ -401,36 +368,19 @@
 
 @media (max-width: 760px) {
   .site {
-    --nav-height: 68px;
-    --gap: 32px;
-    --gutter: clamp(16px, 5vw, 32px);
-  }
-  .site:has(.home) {
     --top: clamp(42px, 8svh, 82px);
+    --left: clamp(16px, 5vw, 32px);
+    --gap: 36px;
     --art-height: min(41svh, 78vw);
-    position: relative;
-    width: var(--column);
-    margin-inline-start: var(--gutter);
-    padding: var(--top) 0 calc(var(--art-height) + 28px);
-  }
-  .site:has(.home) .mast {
-    margin-bottom: 42px;
-  }
-  .site:has(.home) .botanical {
-    position: absolute;
-    right: calc(-1 * var(--gutter));
-    bottom: 0;
+    padding-inline: var(--left) calc(var(--left) - (100vw - 100%));
   }
   .home {
-    max-width: 100%;
     font-size: clamp(20px, 4vw, 24px);
   }
-  .topnav,
-  .site:has(.home) .topnav {
+  .topnav {
     gap: clamp(19px, 4vw, 28px);
     font-size: clamp(13px, 3.1vw, 16px);
   }
-  .site:has(.home) .identity,
   .identity {
     font-size: clamp(16px, 4.1vw, 22px);
   }
@@ -456,12 +406,10 @@
   }
 }
 @media (max-width: 389px) {
-  .topnav,
-  .site:has(.home) .topnav {
+  .topnav {
     font-size: 12px;
     gap: 17px;
   }
-  .site:has(.home) .identity,
   .identity {
     font-size: 15px;
   }
@@ -471,17 +419,15 @@
   }
 }
 @media (max-width: 359px) {
-  .topnav,
-  .site:has(.home) .topnav {
+  .topnav {
     font-size: 11.5px;
     gap: 15px;
   }
-  .site:has(.home) .identity,
   .identity {
     font-size: 13px;
   }
   .site {
-    --gutter: 12px;
+    --left: 12px;
   }
   .mast kbd {
     font-size: 7px;
