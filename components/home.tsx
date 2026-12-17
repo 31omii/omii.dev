@@ -1,40 +1,12 @@
 "use client";
-import { useState, useRef, useEffect, useLayoutEffect } from "react";
+import { useState, useRef, useLayoutEffect } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import type { Story } from "@/data/profile";
 type Props = {
   work: Story[];
-  projects: Story[];
   about: string[];
-  projectsIntro: string;
 };
-function ProjectName({ name, index }: { name: string; index: number }) {
-  const [expanded, setExpanded] = useState(index % 2 === 0);
-  const reduced = useReducedMotion();
-  useEffect(() => {
-    if (reduced) return;
-    let timer: number;
-    function schedule() {
-      timer = window.setTimeout(
-        () => {
-          setExpanded((value) => !value);
-          schedule();
-        },
-        900 + Math.random() * 1550,
-      );
-    }
-    schedule();
-    return () => window.clearTimeout(timer);
-  }, [reduced]);
-  return (
-    <span className="project-name" data-underline-expanded={expanded}>
-      {name}
-      <span aria-hidden="true" data-copy={name} className="glint" />
-    </span>
-  );
-}
-
 export function Curiosity({
   trigger,
   roles,
@@ -73,12 +45,11 @@ export function Curiosity({
   );
 }
 
-export function HomeStory({ work, projects, about, projectsIntro }: Props) {
+export function HomeStory({ work, about }: Props) {
   const [active, setActive] = useState(-1);
   const [pinned, pin] = useState(-1);
   const reduced = useReducedMotion();
   const panels = useRef<HTMLDivElement>(null);
-  const stories = [...work, ...projects];
   const current = active < 0 ? pinned : active;
   useLayoutEffect(() => {
     const target = panels.current?.children[current + 1];
@@ -94,14 +65,8 @@ export function HomeStory({ work, projects, about, projectsIntro }: Props) {
     return () => observer.disconnect();
   }, [current]);
   function item(s: Story, i: number) {
-    const brand = i < work.length;
-    const content = brand ? (
-      s.name
-    ) : (
-      <ProjectName name={s.name} index={i - work.length} />
-    );
     const props = {
-      className: brand ? "story-link" : "story-link project-link",
+      className: "story-link",
       "aria-controls": "story",
       onPointerEnter: (e: React.PointerEvent) => {
         if (e.pointerType !== "touch") setActive(i);
@@ -134,11 +99,11 @@ export function HomeStory({ work, projects, about, projectsIntro }: Props) {
           ? { target: "_blank", rel: "noopener noreferrer" }
           : {})}
       >
-        {content}
+        {s.name}
       </Link>
     ) : (
       <button {...props} aria-pressed={pinned === i}>
-        {content}
+        {s.name}
       </button>
     );
   }
@@ -151,28 +116,16 @@ export function HomeStory({ work, projects, about, projectsIntro }: Props) {
             {story.suffix}
           </p>
         ))}
-        {projects.length > 0 && (
-          <p>
-            {projectsIntro}{" "}
-            {projects.map((project, i) => (
-              <span key={project.name}>
-                {i > 0 && (i === projects.length - 1 ? " and " : ", ")}
-                {item(project, work.length + i)}
-              </span>
-            ))}
-            .
-          </p>
-        )}
       </div>
       <div id="story" aria-live="polite">
         {current >= 0 && (
-          <span className="vertical">
-            <b>{stories[current].name}</b>
-            {stories[current].period}
+          <span className="story-meta">
+            <b>{work[current].name}</b>
+            {work[current].period}
           </span>
         )}
         <div ref={panels} className="story-panels grid">
-          {[about, ...stories.map((s) => s.paragraphs)].map((paragraphs, i) => (
+          {[about, ...work.map((s) => s.paragraphs)].map((paragraphs, i) => (
             <motion.div
               key={i}
               aria-hidden={i !== current + 1}

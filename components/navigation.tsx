@@ -1,22 +1,17 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 
-export function LocalTime({ zone }: { zone: string }) {
-  const [time, setTime] = useState("");
-  useEffect(() => {
-    const clock = new Intl.DateTimeFormat("en-GB", {
-      timeZone: zone,
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    const tick = () => setTime(clock.format(new Date()));
-    tick();
-    const timer = window.setInterval(tick, 1000);
-    return () => clearInterval(timer);
-  }, [zone]);
-  return <time>{time}</time>;
+function toggleTheme() {
+  const root = document.documentElement;
+  const next = getComputedStyle(root).colorScheme === "dark" ? "light" : "dark";
+  root.dataset.theme = next;
+  try {
+    localStorage.setItem("omii:theme", next);
+  } catch {
+    /* The choice still applies in this tab. */
+  }
 }
 
 const pages = [
@@ -55,136 +50,62 @@ export function Navigation({ name }: { name: string }) {
       window.removeEventListener("keydown", key);
     };
   }, [router]);
-  if (path === "/") return null;
   return (
     <header className="mast">
-      <Link className="identity" href="/" data-perch="name">
-        {name}
-      </Link>
-      <NavLinks path={path} />
-    </header>
-  );
-}
-
-export function NavLinks({ path }: { path: string }) {
-  return (
-    <nav aria-label="Main" className="topnav">
-      {pages
-        .filter(([k]) => k !== "h" || path !== "/")
-        .map(([k, label, href]) => (
-          <Link
-            key={k}
-            href={href}
-            aria-current={
-              (href === "/" ? path === "/" : path.startsWith(href))
-                ? "page"
-                : undefined
-            }
-            aria-keyshortcuts={k}
-          >
-            {label}
-            <kbd aria-hidden="true">{k}</kbd>
-          </Link>
-        ))}
-    </nav>
-  );
-}
-function Letters({ art }: { art: string }) {
-  return (
-    <text xmlSpace="preserve">
-      {art.split("\n").map((line, i) => (
-        <tspan
-          x={Array.from(line, (_, i) => i * 11).join(" ")}
-          y={18 * i}
-          key={i}
-        >
-          {line.split(/([#=>]+)/).map((run, k) => (
-            <tspan key={k} fill={k % 2 ? "#ed8563" : undefined}>
-              {run}
-            </tspan>
+      {path === "/" ? (
+        <h1 className="identity" data-perch="name">
+          {name}
+        </h1>
+      ) : (
+        <Link className="identity" href="/" data-perch="name">
+          {name}
+        </Link>
+      )}
+      <nav aria-label="Main" className="topnav">
+        {pages
+          .filter(([k]) => k !== "h" || path !== "/")
+          .map(([k, label, href]) => (
+            <Link
+              key={k}
+              href={href}
+              aria-current={
+                (href === "/" ? path === "/" : path.startsWith(href))
+                  ? "page"
+                  : undefined
+              }
+              aria-keyshortcuts={k}
+            >
+              {label}
+              <kbd aria-hidden="true">{k}</kbd>
+            </Link>
           ))}
-        </tspan>
-      ))}
-    </text>
-  );
-}
-export function Intro() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    const navigation = performance.getEntriesByType("navigation")[0] as
-      PerformanceNavigationTiming | undefined;
-    // The root layout stays mounted across App Router links. A reload creates a new document.
-    if (
-      navigation?.type === "back_forward" ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      node.hidden = true;
-      return;
-    }
-    const skip = () => {
-      node.hidden = true;
-    };
-    window.addEventListener("keydown", skip);
-    window.addEventListener("pagehide", skip);
-    const timer = setTimeout(skip, 3100);
-    return () => {
-      window.removeEventListener("keydown", skip);
-      window.removeEventListener("pagehide", skip);
-      clearTimeout(timer);
-    };
-  }, []);
-  return (
-    <div
-      ref={ref}
-      aria-hidden="true"
-      onAnimationEnd={(event) => {
-        if (event.animationName === "leave") event.currentTarget.hidden = true;
-      }}
-      className="curtain"
-      onClick={(e) => {
-        e.currentTarget.hidden = true;
-      }}
-    >
-      <svg className="opening" viewBox="0 0 640 440" aria-hidden fill="#fff7eb">
-        <text x="153" y="337" fill="#776b5b">
-          .______________________________.
-        </text>
-        <g transform="translate(212 152)">
-          <g className="kick">
-            <Letters
-              art={
-                "       .-===-.\n    .-' /###\\ '-.\n   /#\\_/#####\\_/#\\\n  /##  '-----'  ##\\\n |  /    / \\    \\  |\n |-'-. /#####\\ .-'-|\n |    \\#######/    |\n  \\## /'-----'\\ ##/\n   \\#/   \\ /   \\#/\n    '-. _###_ .-'\n       '-----'"
-              }
-            />
-          </g>
-        </g>
-        <g transform="translate(272 111)" fill="#fba276">
-          <g className="escape">
-            <g className="flutter">
-              <Letters art={"  \\   /\n(._\\ /_.)\n (_/ \\_)"} />
+        <button
+          className="theme-switch"
+          onClick={toggleTheme}
+          aria-label="Switch light and dark theme"
+        >
+          <svg
+            aria-hidden
+            viewBox="0 0 24 24"
+            width="19"
+            height="19"
+            fill="none"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.6"
+          >
+            <g className="sun">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
             </g>
-          </g>
-        </g>
-        <g transform="translate(8 138)">
-          <g className="boot">
-            <Letters
-              art={
-                "   |         |\n   |=========|\n   |---------|\n   |  :   :  |\n   |  :   :  |\n  /'-.___.-./_ \n /##       /_/ /-.\n|##  >>   /_/ /___'-.\n|  >>>  .----.   _   )\n|______'______'_____/\n  '=='    '='   '='"
-              }
+            <path
+              className="moon"
+              d="M21 13A9 9 0 1 1 11 3a7.4 7.4 0 0 0 10 10Z"
             />
-          </g>
-        </g>
-        <g className="scuff" fill="#f7bf72">
-          <text x="150" y="330">
-            .*· ,
-          </text>
-          <text x="228" y="356">
-            / ’ ·
-          </text>
-        </g>
-      </svg>
-    </div>
+          </svg>
+        </button>
+      </nav>
+    </header>
   );
 }

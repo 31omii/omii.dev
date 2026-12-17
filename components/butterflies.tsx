@@ -253,12 +253,10 @@ export function Butterflies() {
         if (f.rest && Math.hypot(e.clientX - f.x, e.clientY - f.y) < 48)
           f.rest = 0.001;
     };
-    const curtain = document.querySelector<HTMLElement>(".curtain");
     function tick(now: number) {
       const dt = previous ? Math.min(0.08, (now - previous) / 1000) : 0;
       previous = now;
       frame = requestAnimationFrame(tick);
-      if (curtain && !curtain.hidden) return;
       for (const [i, f] of flights.entries()) {
         if ((f.delay -= dt) > 0) continue;
         f.age += dt;

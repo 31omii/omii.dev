@@ -77,7 +77,7 @@ export function Lines() {
       canvas.width = Math.round(width * scale);
       canvas.height = Math.round(height * scale);
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      ctx.strokeStyle = getComputedStyle(canvas).color;
+      ctx.strokeStyle = "#898989";
       if (reduced.matches) {
         skew = followX = targetX = 0;
         density = followY = targetY = 22.5;
@@ -99,7 +99,7 @@ export function Lines() {
     <canvas
       aria-hidden="true"
       ref={ref}
-      className="waves pointer-events-none fixed inset-0 hidden size-full text-pen opacity-10 sm:block"
+      className="waves pointer-events-none fixed inset-0 hidden size-full opacity-15 sm:block"
     />
   );
 }

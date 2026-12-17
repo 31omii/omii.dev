@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/geist";
+import "allo-font/friendly";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./globals.css";
 import { profile } from "@/data/profile";
 import { siteUrl } from "@/lib/site";
-import { Navigation, Intro } from "@/components/navigation";
-import { NightSky } from "@/components/night-sky";
+import { Navigation } from "@/components/navigation";
+import { Botanical } from "@/components/botanical";
 import { Butterflies } from "@/components/butterflies";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -21,9 +23,15 @@ export const metadata: Metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `let theme=matchMedia("(prefers-color-scheme:light)").matches?"light":"dark";try{const saved=localStorage.getItem("omii:theme");if(saved==="light"||saved==="dark")theme=saved}catch{}document.documentElement.dataset.theme=theme`,
+          }}
+        />
+      </head>
       <body className="antialiased">
-        <Intro />
         <a
           href="#content"
           className="sr-only focus:not-sr-only focus:fixed focus:z-[200] focus:bg-paper focus:p-3"
@@ -32,7 +40,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </a>
         <div className="site">
           <Navigation name={profile.name} />
-          <NightSky />
+          <Botanical />
           <main id="content">{children}</main>
         </div>
         <Butterflies />

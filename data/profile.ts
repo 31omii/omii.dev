@@ -13,8 +13,6 @@ export const profile = {
   age: "" as string | number,
   description:
     "Sarthak Jogdand, a robotics student in Pune. Computer vision, coding agents, a little Formula 1 and some sketches.",
-  location: "Pune, India",
-  timeZone: "Asia/Kolkata",
   intro: "I like figuring out how things",
   trigger: "work",
   roles:
@@ -61,18 +59,11 @@ export const profile = {
   projectsHeading: "A few things I’ve built.",
   projects,
   sketches,
-  featured: ["f1-leaderboard", "path-planning"],
-  projectsIntro: "I’ve also built",
-  about: [
-    "I went looking for an answer to one question. How much can a single pit stop change a race?",
-    "A lot of lap times, tyre data and weather reports later, I had a simulator.",
-  ],
   interests: "Away from my laptop, I’m usually watching F1 or playing cricket.",
   footer: "P.S. I still think Ferrari have a chance.",
   email: "theomiipatil@gmail.com",
   github: "https://github.com/31omii",
   linkedin: "https://www.linkedin.com/in/31sarthak/",
   x: "https://x.com/31omii",
-  xLabel: "@31omii",
   instagram: "",
 };

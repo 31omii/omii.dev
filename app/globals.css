@@ -1,11 +1,10 @@
 @import "tailwindcss";
 @import "./layout.css";
 @theme {
-  --font-sans: "Geist Variable", Arial, sans-serif;
-  --font-mono: "SFMono-Regular", Consolas, monospace;
-  --font-display: Georgia, "Times New Roman", serif;
+  --font-sans: "Allo", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
   --color-ink: #f0efe9;
-  --color-paper: #111214;
+  --color-paper: #0b0b0c;
   --color-pen: #e5dfb4;
   --color-rule: #323337;
   --color-zinc-200: #343539;
@@ -17,11 +16,38 @@
   --color-zinc-800: #e4e3df;
   --color-zinc-950: #faf9f6;
 }
-body {
+:root {
   color-scheme: dark;
+  --sun: 1;
+  --moon: 0;
+  --code: #1b1c20;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --sun: 0;
+  --moon: 1;
+  --code: #efefed;
+  --color-ink: #1c1d1e;
+  --color-paper: #fafaf8;
+  --color-pen: #71542c;
+  --color-rule: #dfdfda;
+  --color-zinc-200: #dededa;
+  --color-zinc-300: #bebeb9;
+  --color-zinc-400: #71716f;
+  --color-zinc-500: #666663;
+  --color-zinc-600: #555552;
+  --color-zinc-700: #42423f;
+  --color-zinc-800: #222223;
+  --color-zinc-950: #101010;
+}
+body {
+  transition:
+    background-color 0.3s,
+    color 0.25s;
   background: var(--color-paper);
   color: var(--color-ink);
   font: 400 0.875rem/1.7 var(--font-sans);
+  font-optical-sizing: auto;
   letter-spacing: -0.02em;
 }
 button,
@@ -42,116 +68,6 @@ textarea {
   color: #172753;
 }
 
-.curtain:not([hidden]) {
-  background: #09090b;
-  color: #f5efe7;
-  position: fixed;
-  inset: 0;
-  z-index: 500;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  animation: leave 0.6s 2.35s cubic-bezier(0.65, 0, 0.35, 1) both;
-}
-.opening {
-  width: min(96vw, 670px);
-  overflow: visible;
-  font: 700 18px/1 var(--font-mono);
-  letter-spacing: 0;
-  white-space: pre;
-}
-.opening text {
-  white-space: pre;
-}
-.kick {
-  transform-origin: 114px 87px;
-  animation: shoot 0.58s 1.75s linear both;
-}
-.boot {
-  transform-origin: 184px -132px;
-  animation: strike 1.2s 1.03s both;
-}
-.escape {
-  animation: escape 1.18s 1.09s linear both;
-}
-.flutter {
-  transform-origin: 51px 36px;
-  animation: flutter 0.32s ease-in-out infinite alternate;
-}
-.scuff {
-  animation: scuff 0.44s 1.75s both;
-}
-@keyframes escape {
-  0% {
-    transform: translateY(0);
-  }
-  20% {
-    transform: translate(25px, -48px) rotate(13deg);
-  }
-  42% {
-    transform: translate(92px, -77px) rotate(-8deg);
-  }
-  62% {
-    transform: translate(140px, -146px) rotate(9deg);
-  }
-  83% {
-    opacity: 1;
-    transform: translate(240px, -200px) rotate(16deg);
-  }
-  100% {
-    transform: translate(310px, -330px);
-    opacity: 0;
-  }
-}
-@keyframes flutter {
-  to {
-    transform: scaleX(0.56) scaleY(1.08);
-  }
-}
-@keyframes strike {
-  0% {
-    opacity: 0;
-    transform: translate(-80px, 0) rotate(32deg);
-  }
-  26% {
-    opacity: 1;
-    transform: rotate(22deg);
-    animation-timing-function: ease-in;
-  }
-  60% {
-    opacity: 1;
-    transform: rotate(1deg);
-    animation-timing-function: ease-out;
-  }
-  92%,
-  100% {
-    opacity: 0;
-    transform: rotate(-43deg) translate(94px, -32px);
-  }
-}
-@keyframes shoot {
-  0% {
-    transform: rotate(0);
-  }
-  6% {
-    transform: translate(18px, -5px) rotate(7deg) scale(0.94, 1.04);
-  }
-  100% {
-    transform: translate(1200px, -560px) rotate(580deg);
-  }
-}
-@keyframes scuff {
-  from {
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-    transform: translate(-55px, -25px);
-  }
-}
 .collections {
   margin-block: 2.75rem;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -390,77 +306,10 @@ textarea {
 html:has(dialog[open]) {
   overflow: hidden;
 }
-@keyframes leave {
-  to {
-    transform: translateX(-100%);
-    visibility: hidden;
-  }
-}
 .story-panels {
   transition: height 0.36s cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-.project-name {
-  position: relative;
-  display: inline-block;
-  white-space: nowrap;
-}
-.project-name::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  bottom: 0.16em;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: #6c6d72;
-  transform-origin: center;
-  transform: scaleX(0);
-  transition: transform 0.44s cubic-bezier(0.65, 0, 0.35, 1);
-}
-.project-name[data-underline-expanded="true"]::after {
-  transform: scaleX(1);
-}
-.glint {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  width: 34%;
-  overflow: hidden;
-  mask-image: linear-gradient(
-    90deg,
-    transparent,
-    black 30%,
-    black 70%,
-    transparent
-  );
-  animation: shine 2.3s linear infinite;
-}
-.glint::before {
-  content: attr(data-copy);
-  display: inline-block;
-  color: #fffbe5;
-  white-space: nowrap;
-  animation: hold-type 2.3s linear infinite;
-}
-@keyframes shine {
-  0% {
-    transform: translateX(-100%);
-  }
-  50%,
-  100% {
-    transform: translateX(300%);
-  }
-}
-@keyframes hold-type {
-  0% {
-    transform: translateX(34%);
-  }
-  50%,
-  100% {
-    transform: translateX(-102%);
-  }
-}
 .reveal:before {
   content: ". ";
 }
@@ -638,7 +487,7 @@ html:has(dialog[open]) {
   color: var(--color-ink);
 }
 .prose pre {
-  background: #1b1c20;
+  background: var(--code);
   padding: 1rem;
   overflow: auto;
   margin: 1rem 0;
@@ -693,12 +542,7 @@ html:has(dialog[open]) {
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  .project-name::after {
-    transform: scaleX(1);
-  }
-  .glint,
-  .garden,
-  .curtain {
+  .garden {
     display: none !important;
   }
 }
