@@ -24,7 +24,7 @@ Open the address printed by Next.js. On this machine, run commands in `Downloads
 | `app/globals.css` | Theme colors, article styling and motion preferences |
 | `components/navigation.tsx`, `components/social.tsx` | Navigation shortcuts, theme control and social icons |
 | `components/home.tsx` | Interactive descriptions on hover, focus and tap |
-| `components/botanical.tsx` | Five botanical studies made of SVG strokes. Edit `sprays` to reposition, resize or tilt the flower heads. |
+| `components/botanical.tsx` | Five lavender studies made of SVG strokes. Each entry in `sprays` sets a stem’s x and y position, scale and lean. |
 | `components/butterflies.tsx` | Butterfly motion and perches |
 | `app/sketches/page.tsx`, `components/gallery.tsx`, `app/gallery.css` | Collection previews, vertical gallery, blurred fullscreen viewer and arrow keys |
 | `lib/site.ts`, `app/sitemap.ts`, `app/robots.ts` | Metadata, site links and crawling |
@@ -32,9 +32,11 @@ Open the address printed by Next.js. On this machine, run commands in `Downloads
 
 The homepage has a wide layout with the introduction on the left. The inner pages share a reading column. Edit `app/layout.css` to adjust the column, homepage spacing and position of the artwork. A fresh arrangement draws itself on the homepage when you reload or return to the tab. The three section lists share a smaller, static drawing. The gallery and long-form pages stay clear. The smaller P.S. comes from `profile.footer` and stays visible while the work descriptions change.
 
-In `app/globals.css`, `--color-pen` sets the butterfly blue, `--coral` and `--mark` set the text highlight, and `--gold` and `--selection` control shortcut labels and selected text.
+The homepage draws a new arrangement on reload or tab return. Navigation keeps the current arrangement in place. Visiting an inner page directly shows the finished artwork.
 
-The name links home. Hover or focus a navigation link to see its shortcut. Use H for Home, P for Projects, B for Blogs, S for Sketches and T to toggle the theme. These shortcuts pause while typing or viewing a drawing. The moon switches to dark mode and the sun switches to light mode.
+Dark mode uses blue accents and light mode uses orange. Edit `--color-pen` for interactive text, `--wing-*` for the butterflies and `--selection` for selected text in `app/globals.css`. The underline on the homepage follows the active description.
+
+The name becomes a Home link on other pages. Hover or focus a navigation link to see its shortcut. Use H for Home, P for Projects, B for Blogs, S for Sketches and T to toggle the theme. These shortcuts pause while typing or viewing a drawing. The moon switches to dark mode and the sun switches to light mode.
 
 The first visit follows the device theme. The sun or moon button saves a preference in local storage. Enable reduced motion in your device settings to disable the flying butterflies and motion effects.
 

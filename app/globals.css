@@ -4,46 +4,50 @@
 @theme {
   --font-sans: "Allo", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
-  --color-ink: #f3f3f2;
-  --color-paper: #101115;
+  --color-ink: #edf4fc;
+  --color-paper: #0e1116;
   --color-pen: #bddbf6;
-  --color-rule: #323339;
-  --color-zinc-200: #343539;
-  --color-zinc-300: #55565b;
+  --color-rule: #2d353e;
+  --color-zinc-200: #303946;
+  --color-zinc-300: #566577;
   --color-zinc-400: #88898f;
-  --color-zinc-500: #a2a2a5;
-  --color-zinc-600: #bdbdbe;
-  --color-zinc-700: #d5d4d1;
-  --color-zinc-800: #e4e3df;
-  --color-zinc-950: #faf9f6;
+  --color-zinc-500: #a2adbb;
+  --color-zinc-600: #bec7d1;
+  --color-zinc-700: #d5dce4;
+  --color-zinc-800: #e2ebf5;
+  --color-zinc-950: #f6faff;
 }
 :root {
   color-scheme: dark;
-  --mark: #502c28;
-  --coral: #ff9a80;
-  --gold: #ffda55;
-  --selection: #ffda55;
-  --code: #1b1c20;
+  --wing-light: #f3faff;
+  --wing-mid: #bddbf6;
+  --wing-dark: #5f92c6;
+  --wing-vein: #294c76;
+  --wing-body: #222d42;
+  --selection: #a5d1f8;
+  --code: #181e26;
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --mark: #ffe0d6;
-  --coral: #99240e;
-  --gold: #995119;
-  --selection: #ffe49b;
-  --code: #efefed;
-  --color-ink: #191c22;
-  --color-paper: #fbfaf7;
-  --color-pen: #294c76;
-  --color-rule: #dcdfda;
-  --color-zinc-200: #dededa;
-  --color-zinc-300: #bebeb9;
-  --color-zinc-400: #71716f;
-  --color-zinc-500: #616675;
-  --color-zinc-600: #505360;
-  --color-zinc-700: #42423f;
-  --color-zinc-800: #222223;
-  --color-zinc-950: #101010;
+  --wing-light: #fff3d9;
+  --wing-mid: #ff9366;
+  --wing-dark: #eb5a21;
+  --wing-vein: #9b370e;
+  --wing-body: #432415;
+  --selection: #ffcfaa;
+  --code: #f6efe9;
+  --color-ink: #241e1b;
+  --color-paper: #fffcf9;
+  --color-pen: #bc490f;
+  --color-rule: #e6ded8;
+  --color-zinc-200: #e6ded8;
+  --color-zinc-300: #c9beb5;
+  --color-zinc-400: #776e67;
+  --color-zinc-500: #70645d;
+  --color-zinc-600: #564e49;
+  --color-zinc-700: #494039;
+  --color-zinc-800: #26211f;
+  --color-zinc-950: #181411;
 }
 html {
   scrollbar-gutter: stable;
@@ -125,17 +129,23 @@ textarea {
   will-change: transform;
   contain: layout style paint;
 }
-.flight[data-butterfly="blue"] {
+.flight[data-butterfly="1"] {
   top: -20px;
   left: -20px;
   --outer: 0.92;
   --spread: 46deg;
   --fold: 27deg;
 }
+.flight[data-butterfly="0"] {
+  --wing-mid: color-mix(in srgb, var(--wing-dark) 28%, var(--wing-light));
+}
+.flight[data-butterfly="2"] {
+  --wing-mid: color-mix(in srgb, var(--wing-dark) 65%, var(--wing-light));
+}
 .flight svg {
   display: block;
 }
-.flight[data-butterfly="blue"] svg {
+.flight[data-butterfly="1"] svg {
   width: 40px;
   height: 40px;
 }
@@ -145,7 +155,7 @@ textarea {
 .flight[data-facing="-1"] .facing {
   transform: scaleX(-1);
 }
-.flight[data-butterfly="coral"] {
+.flight[data-butterfly="2"] {
   --outer: 1.12;
   --spread: 54deg;
   --fold: 33deg;
@@ -303,7 +313,7 @@ textarea {
 .prose blockquote {
   margin: 1rem 0;
   padding-left: 1rem;
-  border-left: 2px solid #54555a;
+  border-left: 2px solid var(--color-rule);
 }
 .prose table {
   border-collapse: collapse;

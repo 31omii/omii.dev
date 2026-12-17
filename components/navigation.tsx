@@ -57,9 +57,9 @@ export function Navigation({ name }: { name: string }) {
       href="/"
       data-perch="name"
       aria-keyshortcuts="h"
-      aria-label={name + ", home"}
+      aria-label={path === "/" ? name + ", home" : "Home"}
     >
-      {name}
+      {path === "/" ? name : "Home"}
       <kbd aria-hidden="true">[h]</kbd>
     </Link>
   );

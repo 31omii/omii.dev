@@ -74,6 +74,24 @@ try {
       }),
     );
   const initialHeader = await positions();
+  async function checkPalette(mode) {
+    const wings = await p
+      .locator(".flight radialGradient stop:nth-child(2)")
+      .evaluateAll((stops) =>
+        stops.map((stop) => getComputedStyle(stop).stopColor),
+      );
+    assert.equal(wings.length, 3);
+    for (const color of wings) {
+      const [r, , b] = await p.evaluate((value) => {
+        const ctx = document.createElement("canvas").getContext("2d");
+        ctx.fillStyle = value;
+        ctx.fillRect(0, 0, 1, 1);
+        return Array.from(ctx.getImageData(0, 0, 1, 1).data);
+      }, color);
+      assert(mode === "light" ? r > b : b > r, mode + " butterfly " + color);
+    }
+  }
+  await checkPalette("light");
   for (const key of ["h", "p", "b", "s", "t"]) {
     const control = p.locator(`.mast [aria-keyshortcuts="${key}"]`);
     const hint = control.locator("kbd");
@@ -94,6 +112,7 @@ try {
   assert(await p.getByRole("button", { name: "Switch to Dark" }).isVisible());
   await p.keyboard.press("t");
   assert.equal(await theme(), "dark");
+  await checkPalette("dark");
   assert(await p.getByRole("button", { name: "Switch to Light" }).isVisible());
   assert.deepEqual(await positions(), initialHeader);
   await p.keyboard.press("t");
@@ -121,6 +140,10 @@ try {
     await p.waitForTimeout(420);
     assert.equal(await postscript.innerText(), note);
     assert(await postscript.isVisible());
+    const underline = await link.evaluate(
+      (el) => getComputedStyle(el, "::after").height,
+    );
+    assert.equal(underline, "1px");
     const name = await link.innerText();
     assert.equal(await p.locator(".story-link[data-active]").innerText(), name);
     assert.equal(
@@ -148,7 +171,7 @@ try {
     const art = page.locator(".botanical");
     await art.waitFor();
     assert((await art.locator("path").count()) > 100);
-    const home = (await page.locator(".home").count()) > 0;
+    const drawing = await art.getAttribute("data-draw");
     const animation = await art
       .locator("path")
       .first()
@@ -156,13 +179,18 @@ try {
     const reduced = await page.evaluate(
       () => matchMedia("(prefers-reduced-motion:reduce)").matches,
     );
-    assert.equal(animation, home && !reduced ? "draw" : "none");
+    assert.equal(animation, drawing && !reduced ? "draw" : "none");
     assert.equal(
       await art.evaluate((el) => getComputedStyle(el).pointerEvents),
       "none",
     );
   }
+  const homeScene = await p.locator(".botanical").getAttribute("data-scene");
   await press("s", "/sketches");
+  assert.equal(
+    await p.locator(".botanical").getAttribute("data-scene"),
+    homeScene,
+  );
   await checkArtwork(p);
   assert.equal(await p.locator(".collections a").count(), sketches.length);
   assert.equal(await p.locator(".collection svg").count(), 0);

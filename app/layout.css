@@ -62,7 +62,7 @@
   position: absolute;
   left: calc(100% + 5px);
   top: 50%;
-  color: var(--gold);
+  color: var(--color-pen);
   font: 12px/1.3 var(--font-mono);
   letter-spacing: 0;
   pointer-events: none;
@@ -128,7 +128,7 @@
 }
 .postscript {
   color: var(--color-zinc-500);
-  font-size: max(15px, 0.68em);
+  font-size: clamp(14px, 1.12vw, 16px);
   margin-top: 0.5em;
   line-height: 1.45;
 }
@@ -137,30 +137,31 @@
 .reading .prose a {
   color: var(--color-ink);
   position: relative;
-  isolation: isolate;
   transition: color 0.24s;
 }
 .story-link {
   white-space: nowrap;
 }
-.story-link::before,
-.trigger::before {
+.story-link::after,
+.trigger::after {
   content: "";
   position: absolute;
-  inset: 6% -2px;
-  z-index: -1;
-  background: var(--mark);
-  border-radius: 3px;
+  left: 0;
+  right: 0;
+  bottom: -0.08em;
+  height: 1px;
+  background: currentColor;
   transform: scaleX(0);
-  transform-origin: left;
+  transform-origin: right;
   transition: transform 0.28s cubic-bezier(0.22, 0.65, 0.28, 1);
 }
 .story-link[data-active],
 .trigger[aria-expanded="true"] {
-  color: var(--coral);
+  color: var(--color-pen);
 }
-.story-link[data-active]::before,
-.trigger[aria-expanded="true"]::before {
+.story-link[data-active]::after,
+.trigger[aria-expanded="true"]::after {
+  transform-origin: left;
   transform: scaleX(1);
 }
 .reading .prose a {
@@ -172,7 +173,7 @@
 }
 #story {
   margin-top: 28px;
-  font-size: max(16px, 0.78em);
+  font-size: clamp(15px, 1.25vw, 17px);
   line-height: 1.48;
   color: var(--color-zinc-500);
 }
@@ -185,11 +186,11 @@
   align-items: baseline;
   flex-wrap: wrap;
   gap: 4px 12px;
-  font: 14px/1.45 var(--font-mono);
+  font: 13px/1.45 var(--font-mono);
   margin-bottom: 7px;
 }
 .story-meta b {
-  color: var(--coral);
+  color: var(--color-pen);
   font-weight: 500;
 }
 .contact {
@@ -242,18 +243,26 @@
   translate: -50% 0;
 }
 /* Keep the flower heads clear of the navigation and the reading column. */
+.site:not(:has(.home, .index-page)) .botanical {
+  display: none;
+}
 .botanical {
   position: fixed;
   pointer-events: none;
   z-index: -1;
   aspect-ratio: 660/720;
-  color: var(--color-ink);
-  stroke-width: 1.22;
+  color: color-mix(in srgb, var(--color-pen) 68%, var(--color-ink));
+  stroke-width: 1.4;
   opacity: 0.36;
   overflow: hidden;
   transition: color 0.3s;
 }
+.botanical .petal {
+  fill: currentColor;
+  fill-opacity: 0.09;
+}
 .botanical .fine {
+      fill-opacity: 0;
   opacity: 0.56;
   stroke-width: 0.92;
 }
@@ -270,7 +279,7 @@
   stroke-width: 1.7;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .site:has(.home) .botanical path {
+  .botanical[data-draw] path {
     stroke-dasharray: 1;
     animation: draw var(--duration) calc(0.24s + var(--start))
       cubic-bezier(0.33, 0.45, 0.4, 1) both;
@@ -312,7 +321,7 @@
   }
 }
 .index-title {
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 .index-intro {
   font-size: 16px;
@@ -325,7 +334,7 @@
   align-items: baseline;
   gap: 16px;
   border-top: 1px solid var(--color-rule);
-  padding: 24px 0;
+  padding: 21px 0;
   position: relative;
 }
 .index-row:last-child {
@@ -345,7 +354,7 @@
   grid-column: 1/-1;
 }
 .index-row h2 {
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.4;
   font-weight: 500;
   letter-spacing: -0.025em;
@@ -353,8 +362,8 @@
 }
 .index-row p {
   max-width: 56ch;
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.58;
   color: var(--color-zinc-600);
   margin-top: 6px;
   text-wrap: pretty;
@@ -375,14 +384,14 @@
   transform: translate(3px, -3px);
 }
 .index-row:is(:hover, :focus-within) :is(h2, .index-arrow) {
-  color: var(--coral);
+  color: var(--color-pen);
 }
 .reading {
   font-size: 16px;
   overflow-wrap: anywhere;
 }
 .reading h1 {
-  font-size: clamp(32px, 4.5vw, 46px);
+  font-size: clamp(28px, 3vw, 39px);
   text-wrap: balance;
 }
 .reading section h2 {

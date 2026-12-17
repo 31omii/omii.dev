@@ -35,37 +35,10 @@ function entrance(index: number) {
   };
 }
 
-const palette = [
-  {
-    id: "yellow",
-    light: "#fff8dc",
-    mid: "#ffda55",
-    dark: "#da8b18",
-    vein: "#995119",
-    body: "#4e2c1c",
-  },
-  {
-    id: "blue",
-    light: "#fff9f4",
-    mid: "#bddbf6",
-    dark: "#5f92c6",
-    vein: "#294c76",
-    body: "#282534",
-  },
-  {
-    id: "coral",
-    light: "#fff3d9",
-    mid: "#ff8466",
-    dark: "#eb4621",
-    vein: "#99240e",
-    body: "#432415",
-  },
-];
 const cycles = [620, 680, 650];
-type Colors = (typeof palette)[number];
-function Butterfly({ color: c }: { color: Colors }) {
-  const paint = "url(#wash-" + c.id + ")";
-  const wing = "plume-" + c.id;
+function Butterfly({ id }: { id: number }) {
+  const paint = "url(#wash-" + id + ")";
+  const wing = "plume-" + id;
   return (
     <svg
       width="42"
@@ -76,19 +49,19 @@ function Butterfly({ color: c }: { color: Colors }) {
       strokeLinejoin="round"
     >
       <defs>
-        <radialGradient id={"wash-" + c.id} cx=".77" cy=".75" r=".82">
-          <stop stopColor={c.dark} />
-          <stop offset=".42" stopColor={c.mid} />
-          <stop offset=".73" stopColor={c.mid} />
-          <stop offset="1" stopColor={c.light} />
+        <radialGradient id={"wash-" + id} cx=".77" cy=".75" r=".82">
+          <stop stopColor="var(--wing-dark)" />
+          <stop offset=".42" stopColor="var(--wing-mid)" />
+          <stop offset=".73" stopColor="var(--wing-mid)" />
+          <stop offset="1" stopColor="var(--wing-light)" />
         </radialGradient>
-        <g id={wing} stroke={c.vein} strokeWidth="1.25">
+        <g id={wing} stroke="var(--wing-vein)" strokeWidth="1.25">
           <path
             fill={paint}
             d="M1 2Q-32 0-53-13C-65-21-65-39-65-53Q-68-90-58-89C-41-87-12-50-6-30Q-1-20 1 2Z"
           />
           <path
-            stroke={c.light}
+            stroke="var(--wing-light)"
             strokeWidth="5"
             d="M-53-16Q-62-30-62-48T-59-85Q-51-88-38-70"
             opacity=".78"
@@ -100,13 +73,13 @@ function Butterfly({ color: c }: { color: Colors }) {
           <path
             d="M-48-25Q-45-34-37-31L-13-9ZM-39-52Q-34-55-29-47L-12-20Z"
             stroke="none"
-            fill={c.light}
+            fill="var(--wing-light)"
             opacity=".42"
           />
           <g
-            fill={c.vein}
+            fill="var(--wing-vein)"
             stroke="none"
-            opacity={c.id === "coral" ? 0.9 : 0.66}
+            opacity={id === 2 ? 0.9 : 0.66}
           >
             {[
               [-56, -79, 3.5],
@@ -120,7 +93,7 @@ function Butterfly({ color: c }: { color: Colors }) {
             ].map(([x, y, r]) => (
               <ellipse key={x + "w" + y} cx={x} cy={y} rx={r} ry={r * 1.28} />
             ))}
-            {c.id !== "yellow" && (
+            {id !== 0 && (
               <path d="M-45-72q-12 5 4 17q10-2-4-17M-33-48q-6 8 12 16q0-15-12-16" />
             )}
           </g>
@@ -131,7 +104,7 @@ function Butterfly({ color: c }: { color: Colors }) {
           <g className="far-wing">
             <use href={"#" + wing} />
           </g>
-          <g id={"lower-" + c.id} className="hind-wing" stroke={c.vein}>
+          <g id={"lower-" + id} className="hind-wing" stroke="var(--wing-vein)">
             <path
               d="M2 0Q-19 34-43 29C-62 25-71-6-57-16Q-44-24 2 0Z"
               fill={paint}
@@ -144,10 +117,10 @@ function Butterfly({ color: c }: { color: Colors }) {
             <path
               d="M-49-16Q-70-3-48 21Q-39 31-26 23"
               strokeWidth="5"
-              stroke={c.light}
+              stroke="var(--wing-light)"
               opacity=".82"
             />
-            <g fill={c.dark} strokeWidth=".35">
+            <g fill="var(--wing-dark)" strokeWidth=".35">
               {[
                 [-54, -9],
                 [-56, -1],
@@ -161,12 +134,16 @@ function Butterfly({ color: c }: { color: Colors }) {
             </g>
           </g>
           <g className="return-wing">
-            <use href={"#lower-" + c.id} />
+            <use href={"#lower-" + id} />
           </g>
           <g className="near-wing">
             <use href={"#" + wing} />
           </g>
-          <g className="thorax" stroke={c.body} fill={c.body}>
+          <g
+            className="thorax"
+            stroke="var(--wing-body)"
+            fill="var(--wing-body)"
+          >
             <path d="M-1-2Q-24 28-18 31Q-12 34 6 0Z" />
             <path
               d="M3-1L2 12 -1 22M-3 3L-6 14 -7 28M5 0L6 11 5 19"
@@ -183,11 +160,15 @@ function Butterfly({ color: c }: { color: Colors }) {
             />
             <path
               d="M-15 22l4 2M-12 15l5 3M-9 9l5 2M-3-1l3 4"
-              stroke={c.light}
+              stroke="var(--wing-light)"
               strokeWidth="2"
               opacity=".36"
             />
-            <path d="M32-36l4-3M17-46l2-4" strokeWidth="3" stroke={c.dark} />
+            <path
+              d="M32-36l4-3M17-46l2-4"
+              strokeWidth="3"
+              stroke="var(--wing-dark)"
+            />
             <circle cx="10" cy="-10" r="1.4" fill="#fff" stroke="none" />
           </g>
         </g>
@@ -355,9 +336,9 @@ export function Butterflies() {
       aria-hidden
       className="garden pointer-events-none fixed inset-0 z-[90] overflow-hidden"
     >
-      {palette.map((color) => (
-        <div className="flight" key={color.id} data-butterfly={color.id}>
-          <Butterfly color={color} />
+      {cycles.map((_, id) => (
+        <div className="flight" key={id} data-butterfly={id}>
+          <Butterfly id={id} />
         </div>
       ))}
     </div>
