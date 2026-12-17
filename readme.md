@@ -2,6 +2,53 @@
 
 Personal site built with Next.js App Router, React, TypeScript, Tailwind CSS and Motion. Posts live in Git as MDX. Allo Friendly and IBM Plex Mono are served locally.
 
+## Push v2 to GitHub
+
+### First push from this Windows checkout
+
+The redesign already has its own local branch and commits. Open PowerShell and check the folder, branch and destination.
+
+```powershell
+Set-Location "$HOME\Downloads\omii-site\v2"
+git status -sb
+git remote get-url --push origin
+```
+
+The first line of the status should say `## v2`. The remote should point to [31omii/omii.dev](https://github.com/31omii/omii.dev). If the folder or branch differs, check that you opened the `v2` checkout before continuing.
+
+When you are ready to publish, run this once.
+
+```powershell
+git push -u origin v2
+```
+
+This creates the remote `v2` branch and sets it as the upstream for your local branch. It sends the existing commits, including this README and `.gitignore`. It leaves `main` unchanged. You can skip `git init`, branch creation and staging the whole folder.
+
+Run `git status -sb` again. Expect `## v2...origin/v2`. Open [v2 on GitHub](https://github.com/31omii/omii.dev/tree/v2) to check the files. For a Vercel preview, keep `main` as the production branch and look for the `v2` deployment under **Deployments** in the connected Vercel project.
+
+### Future changes
+
+Use the same folder. For example, after editing your profile, review and commit that file, then push to the upstream branch.
+
+```powershell
+git status -sb
+git diff -- data/profile.ts
+git add -- data/profile.ts
+git diff --cached
+git commit -m "Update profile details"
+git push
+```
+
+Replace the example path and message with the files and changes you made. If Git rejects a push because the remote has new commits, run `git fetch origin` and inspect `git log --oneline --left-right HEAD...origin/v2` before reconciling the branches. Avoid force-pushing.
+
+### What belongs in Git
+
+Commit the source, MDX posts, optimized WebPs, `package.json`, `pnpm-lock.yaml`, `.env.example` with blank credentials, and documentation. [The ignore rules](.gitignore) keep dependencies, build outputs, private settings, local feedback, screenshots and original scans out of new commits.
+
+- `git status --short --ignored` marks ignored files with `!!`.
+- `git check-ignore -v .env.local` shows which rule excludes a path.
+- `git ls-files -ci --exclude-standard` lists any already-tracked files matching ignore rules. An empty result is expected. Adding rules alone cannot remove files from earlier commits.
+
 ## Run locally
 
 Use Node 26 and pnpm 11.25.0. The lockfile keeps installations reproducible.
