@@ -24,7 +24,7 @@ Open the address printed by Next.js. On this machine, run commands in `Downloads
 | `app/globals.css` | Theme colors, article styling and motion preferences |
 | `components/navigation.tsx`, `components/social.tsx` | Main links, theme control and social icons |
 | `components/home.tsx` | Interactive descriptions on hover, focus and tap |
-| `components/botanical.tsx` | Five arrangements of three hand-drawn flowers. In `arrangements`, each triple sets a flower’s x position, y position and radius. |
+| `components/botanical.tsx` | Monochrome cherry blossom branch. Each entry in `arrangements` places three sprays by x, y, scale and tilt. Edit `clusters` to change the individual flowers. |
 | `app/sketches/page.tsx`, `components/gallery.tsx`, `app/gallery.css` | Collection previews, vertical gallery, blurred fullscreen viewer and arrow keys |
 | `lib/site.ts`, `app/sitemap.ts`, `app/robots.ts` | Metadata, site links and crawling |
 | `app/api/feedback/route.ts` | Feedback validation, rate limiting and delivery |
