@@ -22,23 +22,24 @@ Open the address printed by Next.js. On this machine, run commands in `Downloads
 | `data/sketches.ts` | Drawing collections and ordered descriptions |
 | `app/layout.tsx`, `app/layout.css` | Fonts, first-paint theme, responsive layout and navigation |
 | `app/globals.css` | Theme colors, article styling and motion preferences |
-| `components/navigation.tsx`, `components/social.tsx` | Navigation shortcuts, theme control and social icons |
+| `components/navigation.tsx`, `components/social.tsx` | Main links, theme control and social icons |
 | `components/home.tsx` | Interactive descriptions on hover, focus and tap |
-| `components/botanical.tsx` | Five lavender studies made of SVG strokes. Each entry in `sprays` sets a stem’s x and y position, scale and lean. |
-| `components/butterflies.tsx` | Butterfly motion and perches |
+| `components/botanical.tsx` | Five arrangements of three hand-drawn flowers. In `arrangements`, each triple sets a flower’s x position, y position and radius. |
 | `app/sketches/page.tsx`, `components/gallery.tsx`, `app/gallery.css` | Collection previews, vertical gallery, blurred fullscreen viewer and arrow keys |
 | `lib/site.ts`, `app/sitemap.ts`, `app/robots.ts` | Metadata, site links and crawling |
 | `app/api/feedback/route.ts` | Feedback validation, rate limiting and delivery |
 
-Every page uses the same wide header and left-aligned text. In `app/layout.css`, adjust `--top` and `--left` to move the header, `--column` for the reading width and `--art-height` for the lavender. Small screens place the illustration below the text and hide it in the scrollable gallery. The smaller P.S. comes from `profile.footer` and stays visible while the work descriptions change.
+The header and content share a centered, left-aligned column. Adjust `--column` (640px), `--gutter` (side padding), `--top` and `--gap` (space below the navigation) in `app/layout.css`. The drawing sits in the lower-right margin. On smaller screens it sits below the text and hides in the scrollable gallery. The P.S. comes from `profile.footer` and stays visible while work descriptions change.
 
 The homepage draws a new arrangement on reload or tab return. Navigation keeps the current arrangement in place. Visiting an inner page directly shows the finished artwork.
 
-Dark mode uses blue accents and light mode uses orange. Edit `--color-pen` for interactive text, `--wing-*` for the butterflies and `--selection` for selected text in `app/globals.css`. The underline on the homepage follows the active description.
+Dark mode uses blue accents and light mode uses orange. Edit `--color-pen` for interactive text and `--selection` for selected text in `app/globals.css`. The underline on the homepage follows the active description.
 
-The name becomes a Home link on other pages. Hover or focus a navigation link to see its shortcut. Use H for Home, P for Projects, B for Blogs, S for Sketches and T to toggle the theme. These shortcuts pause while typing or viewing a drawing. The moon switches to dark mode and the sun switches to light mode.
+Home, Projects, Blogs and Sketches are ordinary links. The homepage displays `profile.name` below the navigation. Tab through the links and press Enter to follow one. The sketch viewer still supports arrow keys and Escape.
 
-The first visit follows the device theme. The sun or moon button saves a preference in local storage. Enable reduced motion in your device settings to disable the flying butterflies and motion effects.
+The first visit follows the device theme. The sun or moon button saves a preference in local storage. Enable reduced motion in your device settings to disable the flower animation and transitions.
+
+Allo is the primary typeface. The `--font-mono` stack in `app/globals.css` requests SF Mono for dates, project numbers, work metadata and code. Devices without SF Mono use the system monospace face or bundled IBM Plex Mono. No Apple font files are distributed.
 
 ## Add content
 
