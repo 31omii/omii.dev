@@ -39,9 +39,7 @@ function Collections() {
 export default function Sketches() {
   return (
     <div className="index-page">
-      <h1 className="index-title" data-perch="sketches">
-        Sketches
-      </h1>
+      <h1 className="index-title">Sketches</h1>
       <figure className="index-intro text-pretty">
         <blockquote>
           “Mujhko marne ke baad famous karke Van Gogh banaalo”

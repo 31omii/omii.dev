@@ -9,9 +9,7 @@ export const metadata = meta(
 export default function Blog() {
   return (
     <div className="index-page">
-      <h1 className="index-title" data-perch="blog">
-        Blogs
-      </h1>
+      <h1 className="index-title">Blogs</h1>
 
       {posts().map((p) => (
         <article className="index-row post" key={p.slug}>

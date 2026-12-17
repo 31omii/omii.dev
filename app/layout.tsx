@@ -7,7 +7,6 @@ import { profile } from "@/data/profile";
 import { siteUrl } from "@/lib/site";
 import { Navigation } from "@/components/navigation";
 import { Botanical } from "@/components/botanical";
-import { Butterflies } from "@/components/butterflies";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: profile.name, template: "%s · " + profile.name },
@@ -39,11 +38,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           Skip to content
         </a>
         <div className="site">
-          <Navigation name={profile.name} />
+          <Navigation />
           <Botanical />
           <main id="content">{children}</main>
         </div>
-        <Butterflies />
       </body>
     </html>
   );

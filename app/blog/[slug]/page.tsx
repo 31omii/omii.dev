@@ -26,10 +26,8 @@ export default async function Article({ params }: Props) {
   return (
     <article className="reading flex flex-col">
       <Back blog />
-      <h1 className="mb-4 wrap-break-word" data-perch="article">
-        {p.title}
-      </h1>
-      <time dateTime={p.date} className="mb-1 font-mono text-pen">
+      <h1 className="mb-4 wrap-break-word">{p.title}</h1>
+      <time dateTime={p.date} className="mb-1 text-sm text-pen">
         {pretty(p.date)}
       </time>
       <p className="mb-8 text-xs text-zinc-500">

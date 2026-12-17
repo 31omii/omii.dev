@@ -3,37 +3,28 @@
 @import "./gallery.css";
 @theme {
   --font-sans: "Allo", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", monospace;
-  --color-ink: #edf4fc;
+  --font-mono:
+    "SF Mono", "SFMono-Regular", ui-monospace, "IBM Plex Mono", monospace;
+  --color-ink: #efeeec;
   --color-paper: #000;
   --color-pen: #bddbf6;
-  --color-rule: #2d353e;
+  --color-rule: #303030;
   --color-zinc-200: #303946;
   --color-zinc-300: #566577;
   --color-zinc-400: #88898f;
-  --color-zinc-500: #a2adbb;
-  --color-zinc-600: #bec7d1;
+  --color-zinc-500: #999795;
+  --color-zinc-600: #aaa8a6;
   --color-zinc-700: #d5dce4;
   --color-zinc-800: #e2ebf5;
   --color-zinc-950: #f6faff;
 }
 :root {
   color-scheme: dark;
-  --wing-light: #f3faff;
-  --wing-mid: #bddbf6;
-  --wing-dark: #5f92c6;
-  --wing-vein: #294c76;
-  --wing-body: #222d42;
   --selection: #a5d1f8;
-  --code: #181e26;
+  --code: #141414;
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --wing-light: #fff3d9;
-  --wing-mid: #ff9366;
-  --wing-dark: #eb5a21;
-  --wing-vein: #9b370e;
-  --wing-body: #432415;
   --selection: #ffcfaa;
   --code: #f6efe9;
   --color-ink: #241e1b;
@@ -84,6 +75,12 @@ body {
     background-color 0.3s,
     border-color 0.3s;
 }
+time,
+code,
+pre {
+  font-family: var(--font-mono);
+  letter-spacing: normal;
+}
 button,
 summary {
   cursor: pointer;
@@ -120,147 +117,6 @@ textarea {
   from {
     opacity: 0;
     transform: translateY(3px);
-  }
-}
-.flight {
-  position: absolute;
-  top: -21px;
-  left: -21px;
-  will-change: transform;
-  contain: layout style paint;
-}
-.flight[data-butterfly="1"] {
-  top: -20px;
-  left: -20px;
-  --outer: 0.92;
-  --spread: 46deg;
-  --fold: 27deg;
-}
-.flight[data-butterfly="0"] {
-  --wing-mid: color-mix(in srgb, var(--wing-dark) 28%, var(--wing-light));
-}
-.flight[data-butterfly="2"] {
-  --wing-mid: color-mix(in srgb, var(--wing-dark) 65%, var(--wing-light));
-}
-.flight svg {
-  display: block;
-}
-.flight[data-butterfly="1"] svg {
-  width: 40px;
-  height: 40px;
-}
-.flight:not([data-state]) {
-  visibility: hidden;
-}
-.flight[data-facing="-1"] .facing {
-  transform: scaleX(-1);
-}
-.flight[data-butterfly="2"] {
-  --outer: 1.12;
-  --spread: 54deg;
-  --fold: 33deg;
-}
-.near-wing {
-  animation: near var(--cycle) step-end infinite;
-}
-.far-wing {
-  animation: far var(--cycle) step-end infinite;
-}
-.return-wing {
-  display: none;
-}
-@keyframes near {
-  0% {
-    transform: scaleX(0.74);
-  }
-  25% {
-    transform: scaleX(var(--outer, 1)) scaleY(0.95);
-  }
-  50% {
-    transform: rotate(-11deg) scale(var(--outer, 1), 0.82);
-  }
-  75%,
-  100% {
-    transform: scaleX(var(--outer, 1)) scaleY(0.95);
-  }
-}
-@keyframes far {
-  0% {
-    transform: rotate(var(--fold, 28deg)) scale(0.74, 0.98);
-  }
-  25% {
-    transform: rotate(var(--spread, 51deg)) scale(0.94, 0.91);
-  }
-  50% {
-    transform: rotate(10deg) scale(0.9, 0.79);
-  }
-  75%,
-  100% {
-    transform: rotate(var(--spread, 51deg)) scale(0.94, 0.91);
-  }
-}
-.flight[data-state="turning"] svg {
-  animation: turn 0.72s step-end both;
-}
-.flight[data-state="turning"] .far-wing {
-  animation: arc 0.72s step-end both;
-}
-.flight[data-state="turning"] .near-wing {
-  animation: none;
-  transform: rotate(-9deg) scaleY(0.85);
-}
-.flight[data-state="turning"] .return-wing {
-  display: block;
-  transform: scaleX(-1);
-  animation: unfold 0.72s step-end both;
-}
-.flight[data-state="turning"] .thorax {
-  animation: pivot 0.72s step-end both;
-}
-@keyframes turn {
-  0% {
-    transform: scaleX(-1);
-  }
-  33.333% {
-    transform: translateY(-3px) rotate(6deg);
-  }
-  66.667%,
-  100% {
-    transform: none;
-  }
-}
-@keyframes arc {
-  0% {
-    transform: rotate(6deg) scaleY(0.8);
-  }
-  33.333% {
-    transform: scale(-1, 0.85) rotate(-9deg);
-  }
-  66.667%,
-  100% {
-    transform: rotate(33deg) scale(0.83, 0.95);
-  }
-}
-@keyframes unfold {
-  0% {
-    opacity: 0;
-  }
-  33.333% {
-    opacity: 1;
-  }
-  66.667%,
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes pivot {
-  0%,
-  66.667%,
-  100% {
-    transform: none;
-  }
-  33.333% {
-    transform: rotate(-30deg);
   }
 }
 .prose {
@@ -338,8 +194,5 @@ textarea {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
-  }
-  .garden {
-    display: none !important;
   }
 }

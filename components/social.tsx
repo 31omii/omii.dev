@@ -29,7 +29,7 @@ export function Social() {
       {links.map(
         ([label, url, path]) =>
           url && (
-            <a key={label} href={url} data-perch={label} aria-label={label}>
+            <a key={label} href={url} aria-label={label}>
               <svg
                 aria-hidden
                 viewBox="0 0 24 24"

@@ -5,9 +5,7 @@ export const metadata = meta("projects", profile.projectsHeading, "/projects");
 export default function Projects() {
   return (
     <div className="index-page">
-      <h1 className="index-title" data-perch="projects">
-        Projects
-      </h1>
+      <h1 className="index-title">Projects</h1>
 
       {profile.projects.map((p, i) => (
         <article key={p.slug} className="index-row">

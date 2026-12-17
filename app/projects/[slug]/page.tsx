@@ -25,7 +25,7 @@ export default async function Detail({ params }: Props) {
     <article className="reading flex flex-col">
       <Back />
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <h1 data-perch="title">{p.name}</h1>
+        <h1>{p.name}</h1>
         <span className="text-sm text-zinc-500">{p.status}</span>
       </div>
       <p className="mb-8 text-base leading-relaxed text-zinc-600">

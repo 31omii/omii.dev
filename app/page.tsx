@@ -10,6 +10,7 @@ export default function Home() {
   ];
   return (
     <div className="home">
+      <h1>{profile.name}</h1>
       <p className="hello">
         {profile.intro}{" "}
         <Curiosity trigger={profile.trigger} roles={profile.roles} />

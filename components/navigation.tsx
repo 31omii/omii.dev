@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 function toggleTheme() {
   const root = document.documentElement;
@@ -15,74 +14,29 @@ function toggleTheme() {
 }
 
 const pages = [
-  ["p", "Projects", "/projects"],
-  ["b", "Blogs", "/blog"],
-  ["s", "Sketches", "/sketches"],
+  ["Home", "/"],
+  ["Projects", "/projects"],
+  ["Blogs", "/blog"],
+  ["Sketches", "/sketches"],
 ];
-export function Navigation({ name }: { name: string }) {
-  const path = usePathname(),
-    router = useRouter();
-  useEffect(() => {
-    function key(e: KeyboardEvent) {
-      const el = e.target as HTMLElement;
-      if (
-        e.metaKey ||
-        e.ctrlKey ||
-        e.altKey ||
-        e.shiftKey ||
-        e.repeat ||
-        e.isComposing ||
-        document.querySelector("dialog[open]") ||
-        el.isContentEditable ||
-        el.closest("input,textarea,select,[role=textbox]")
-      )
-        return;
-      const shortcut = e.key.toLowerCase();
-      const href =
-        shortcut === "h" ? "/" : pages.find(([k]) => k === shortcut)?.[2];
-      if (!href && shortcut !== "t") return;
-      e.preventDefault();
-      if (href) router.push(href);
-      else toggleTheme();
-    }
-    window.addEventListener("keydown", key);
 
-    return () => {
-      window.removeEventListener("keydown", key);
-    };
-  }, [router]);
-  const home = (
-    <Link
-      className="identity"
-      href="/"
-      data-perch="name"
-      aria-keyshortcuts="h"
-      aria-label={path === "/" ? name + ", home" : "Home"}
-    >
-      {path === "/" ? name : "Home"}
-      <kbd aria-hidden="true">[h]</kbd>
-    </Link>
-  );
+export function Navigation() {
+  const path = usePathname();
   return (
     <header className="mast">
-      {path === "/" ? <h1>{home}</h1> : home}
       <nav aria-label="Main" className="topnav">
-        {pages.map(([k, label, href]) => (
+        {pages.map(([label, href]) => (
           <Link
-            key={k}
+            key={href}
             href={href}
-            aria-current={path.startsWith(href) ? "page" : undefined}
-            aria-keyshortcuts={k}
+            aria-current={
+              path === href || path.startsWith(href + "/") ? "page" : undefined
+            }
           >
             {label}
-            <kbd aria-hidden="true">[{k}]</kbd>
           </Link>
         ))}
-        <button
-          className="theme-switch"
-          onClick={toggleTheme}
-          aria-keyshortcuts="t"
-        >
+        <button className="theme-switch" onClick={toggleTheme}>
           <span className="sr-only">Switch to </span>
           <svg
             aria-hidden
@@ -106,7 +60,6 @@ export function Navigation({ name }: { name: string }) {
           </svg>
           <span className="sr-only sun">Light</span>
           <span className="sr-only moon">Dark</span>
-          <kbd aria-hidden="true">[t]</kbd>
         </button>
       </nav>
     </header>
