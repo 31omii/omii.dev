@@ -38,7 +38,15 @@ try {
   };
   await goto("/");
   assert.equal(await p.locator(".curtain").count(), 0);
-  await p.locator(".botanical svg").waitFor();
+  await checkArtwork(p);
+  const postscript = p.locator(".postscript");
+  const note = await postscript.innerText();
+  assert(note.startsWith("P.S."));
+  assert(
+    await p
+      .locator(".mast")
+      .evaluate((el) => getComputedStyle(el).borderBottomWidth === "0px"),
+  );
   assert.equal(await p.locator(".social a").count(), 4);
   for (const anchor of await p.locator(".social a").all()) {
     await anchor.hover();
@@ -75,6 +83,12 @@ try {
       (el) => getComputedStyle(el).opacity === "1",
       await hint.elementHandle(),
     );
+    const box = await control.boundingBox();
+    const keyBox = await hint.boundingBox();
+    assert(
+      keyBox.x >= box.x + box.width - 1 &&
+        keyBox.x + keyBox.width <= p.viewportSize().width,
+    );
     assert.deepEqual(await positions(), initialHeader);
   }
   assert(await p.getByRole("button", { name: "Switch to Dark" }).isVisible());
@@ -105,6 +119,8 @@ try {
   for (const link of await p.locator(".story-link").all()) {
     await link.hover();
     await p.waitForTimeout(420);
+    assert.equal(await postscript.innerText(), note);
+    assert(await postscript.isVisible());
     const name = await link.innerText();
     assert.equal(await p.locator(".story-link[data-active]").innerText(), name);
     assert.equal(
@@ -128,30 +144,26 @@ try {
     await p.waitForURL(url(path));
     await p.waitForTimeout(500);
   };
-  async function checkArt(page) {
-    const art = p.locator(`.page-art[data-art="${page}"]`);
+  async function checkArtwork(page) {
+    const art = page.locator(".botanical");
     await art.waitFor();
-    assert(
-      await art.evaluate(
-        (el) => el.getBoundingClientRect().width === innerWidth,
-      ),
+    assert((await art.locator("path").count()) > 100);
+    const home = (await page.locator(".home").count()) > 0;
+    const animation = await art
+      .locator("path")
+      .first()
+      .evaluate((el) => getComputedStyle(el).animationName);
+    const reduced = await page.evaluate(
+      () => matchMedia("(prefers-reduced-motion:reduce)").matches,
     );
-    await p.mouse.move(200, 330);
-    await p.waitForFunction(
-      (el) => el.style.getPropertyValue("--x") !== "",
-      await art.elementHandle(),
-    );
-    assert(
-      await art.evaluate((el) =>
-        el
-          .getAnimations({ subtree: true })
-          .some((a) => a.playState === "running"),
-      ),
-      page,
+    assert.equal(animation, home && !reduced ? "draw" : "none");
+    assert.equal(
+      await art.evaluate((el) => getComputedStyle(el).pointerEvents),
+      "none",
     );
   }
   await press("s", "/sketches");
-  await checkArt("sketches");
+  await checkArtwork(p);
   assert.equal(await p.locator(".collections a").count(), sketches.length);
   assert.equal(await p.locator(".collection svg").count(), 0);
   assert.deepEqual(
@@ -249,7 +261,7 @@ try {
   await p.keyboard.press("Escape");
   await p.locator("dialog").waitFor({ state: "hidden" });
   await press("b", "/blog");
-  await checkArt("blogs");
+  await checkArtwork(p);
   assert.equal(await p.locator("h1").innerText(), "Blogs");
   const blogs = await p
     .locator("article h2 a")
@@ -287,7 +299,7 @@ try {
   await p.locator("main article>a").first().click();
   await p.waitForURL(url("/blog"));
   await press("p", "/projects");
-  await checkArt("projects");
+  await checkArtwork(p);
   const projects = await p
     .locator("article h2 a")
     .evaluateAll((a) => a.map((x) => x.getAttribute("href")));
@@ -306,49 +318,23 @@ try {
   await p.locator("main article>a").click();
   await p.waitForURL(url("/projects"));
   await press("h", "/");
-  const scene = () =>
-    p.locator(".botanical svg").last().getAttribute("data-scene");
-  const firstScene = await scene();
-  const sequence = new Set([firstScene]);
-  // Headless Chromium keeps tabs visible, so dispatch the same visibility events.
-  for (let i = 0; i < 2; i++) {
-    const before = await scene();
-    await p.evaluate(() => {
-      Object.defineProperty(document, "hidden", {
-        configurable: true,
-        value: true,
-      });
-      document.dispatchEvent(new Event("visibilitychange"));
-      Reflect.deleteProperty(document, "hidden");
-      document.dispatchEvent(new Event("visibilitychange"));
-    });
-    await p.waitForFunction(
-      (previous) =>
-        document.querySelector(".botanical svg:last-child")?.dataset.scene !==
-        previous,
-      before,
+  await checkArtwork(p);
+  const scene = () => p.locator(".botanical").getAttribute("data-scene");
+  const arrangements = new Set([await scene()]);
+  await goto("/");
+  arrangements.add(await scene());
+  for (let tabReturn = 0; tabReturn < 3; tabReturn++) {
+    const previous = await scene();
+    await p.evaluate(() =>
+      document.dispatchEvent(new Event("visibilitychange")),
     );
     await p.waitForFunction(
-      () => document.querySelectorAll(".botanical svg").length === 1,
+      (old) => document.querySelector(".botanical")?.dataset.scene !== old,
+      previous,
     );
-    sequence.add(await scene());
+    arrangements.add(await scene());
   }
-  for (const ignoreCache of [false, true]) {
-    const cdp = await p.context().newCDPSession(p);
-    await Promise.all([
-      p.waitForEvent("domcontentloaded"),
-      cdp.send("Page.reload", { ignoreCache }),
-    ]);
-    await p.locator(".botanical svg").waitFor();
-    sequence.add(await scene());
-    await cdp.detach();
-  }
-  assert.equal(
-    sequence.size,
-    5,
-    "Tab returns and both reload modes should cycle across five scenes",
-  );
-  console.log("Scenes", [...sequence].join(", "));
+  assert.equal(arrangements.size, 5);
   for (const path of ["/blog", "/projects", "/sketches", "/"]) {
     await p.locator('.mast a[href="' + path + '"]').click();
     await p.waitForURL(url(path));
@@ -418,9 +404,12 @@ try {
             return [x, width, el.offsetTop];
           }),
         );
-      layout ??= geometry;
-      assert.deepEqual(geometry, layout, width + " layout " + path);
-      if (path === "/") {
+      if (path !== "/") {
+        layout ??= geometry;
+        assert.deepEqual(geometry, layout, width + " layout " + path);
+      } else {
+        assert(geometry[0][1] > geometry[2][1] || width <= 760);
+        await checkArtwork(p);
         const name = await p.locator(".identity").boundingBox();
         const nav = await p.locator(".topnav").boundingBox();
         assert(
@@ -429,7 +418,8 @@ try {
         );
         assert.equal(await p.locator(".bio a").count(), 2);
         await p.locator(".theme-switch").click();
-        await p.waitForTimeout(3200);
+        await p.mouse.move(0, 0);
+        await p.waitForTimeout(3700);
         await p.screenshot({
           path: "screenshots/light-" + width + ".png",
           fullPage: true,
@@ -474,7 +464,7 @@ try {
   });
   observe(m);
   await m.goto(base);
-  await m.waitForTimeout(800);
+  await checkArtwork(m);
   assert.equal(await m.locator(".curtain").count(), 0);
   const link = m.locator("button.story-link").first();
   await link.tap();
@@ -488,12 +478,7 @@ try {
   await workLink.tap();
   await m.waitForURL(url(destination));
   await m.goto(base + "/sketches");
-  assert.equal(
-    await m
-      .locator(".page-art")
-      .evaluate((el) => el.getAnimations({ subtree: true }).length),
-    0,
-  );
+  await checkArtwork(m);
   await m.locator(`.collection[id="${sample.id}"]`).tap();
   await m.waitForURL(url(folderPath));
   await m.locator("section button").last().tap();
