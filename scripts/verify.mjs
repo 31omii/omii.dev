@@ -37,7 +37,6 @@ try {
     await p.evaluate(() => document.fonts.ready);
   };
   await goto("/");
-  assert.equal(await p.locator(".curtain").count(), 0);
   await checkArtwork(p);
   const postscript = p.locator(".postscript");
   const note = await postscript.innerText();
@@ -74,62 +73,31 @@ try {
       }),
     );
   const initialHeader = await positions();
-  async function checkPalette(mode) {
-    const wings = await p
-      .locator(".flight radialGradient stop:nth-child(2)")
-      .evaluateAll((stops) =>
-        stops.map((stop) => getComputedStyle(stop).stopColor),
-      );
-    assert.equal(wings.length, 3);
-    for (const color of wings) {
-      const [r, , b] = await p.evaluate((value) => {
-        const ctx = document.createElement("canvas").getContext("2d");
-        ctx.fillStyle = value;
-        ctx.fillRect(0, 0, 1, 1);
-        return Array.from(ctx.getImageData(0, 0, 1, 1).data);
-      }, color);
-      assert(mode === "light" ? r > b : b > r, mode + " butterfly " + color);
-    }
-  }
-  await checkPalette("light");
-  for (const key of ["h", "p", "b", "s", "t"]) {
-    const control = p.locator(`.mast [aria-keyshortcuts="${key}"]`);
-    const hint = control.locator("kbd");
-    assert.equal(await hint.textContent(), "[" + key + "]");
-    await control.hover();
-    await p.waitForFunction(
-      (el) => getComputedStyle(el).opacity === "1",
-      await hint.elementHandle(),
-    );
-    const box = await control.boundingBox();
-    const keyBox = await hint.boundingBox();
-    assert(
-      keyBox.x >= box.x + box.width - 1 &&
-        keyBox.x + keyBox.width <= p.viewportSize().width,
-    );
+  assert.deepEqual(await p.locator(".topnav a").allTextContents(), [
+    "Home",
+    "Projects",
+    "Blogs",
+    "Sketches",
+  ]);
+  assert.equal(await p.locator(".mast kbd, [aria-keyshortcuts]").count(), 0);
+  for (const link of await p.locator(".mast a, .theme-switch").all()) {
+    await link.hover();
     assert.deepEqual(await positions(), initialHeader);
   }
-  assert(await p.getByRole("button", { name: "Switch to Dark" }).isVisible());
-  await p.keyboard.press("t");
+  for (const key of ["p", "b", "s", "t"]) {
+    await p.keyboard.press(key);
+    assert.equal(p.url(), url("/"));
+    assert.equal(await theme(), "light");
+  }
+  await p.getByRole("button", { name: "Switch to Dark" }).click();
   assert.equal(await theme(), "dark");
-  await checkPalette("dark");
-  assert(await p.getByRole("button", { name: "Switch to Light" }).isVisible());
   assert.deepEqual(await positions(), initialHeader);
-  await p.keyboard.press("t");
+  await p.getByRole("button", { name: "Switch to Light" }).click();
   assert.equal(await theme(), "light");
   await p.locator(".theme-switch").click();
   assert.equal(await theme(), "dark");
   await goto("/");
   assert.equal(await theme(), "dark");
-  await p.waitForFunction(
-    () =>
-      [...document.querySelectorAll(".near-wing use")].filter(
-        (el) => el.getBBox().height > 0,
-      ).length === 3,
-  );
-  await p.waitForFunction(
-    () => document.querySelectorAll(".flight[data-state]").length === 3,
-  );
   assert.equal(await p.locator("main img").count(), 0);
   await p.locator("button[aria-expanded]").hover();
   await p.waitForSelector(".reveal");
@@ -162,31 +130,31 @@ try {
   await p.waitForTimeout(450);
   assert.equal(await p.locator(".story-link[data-active]").count(), 1);
   await p.screenshot({ path: "screenshots/timeline.png" });
-  const press = async (k, path) => {
-    await p.keyboard.press(k);
+  const navigate = async (path) => {
+    await p.locator(`.topnav a[href="${path}"]`).click();
     await p.waitForURL(url(path));
     await p.waitForTimeout(500);
   };
   async function checkArtwork(page) {
     const art = page.locator(".botanical");
     await art.waitFor();
-    assert((await art.locator("path").count()) > 100);
+    assert.equal(await art.locator(".bloom").count(), 3);
     const drawing = await art.getAttribute("data-draw");
     const animation = await art
-      .locator("path")
+      .locator(".stem")
       .first()
       .evaluate((el) => getComputedStyle(el).animationName);
     const reduced = await page.evaluate(
       () => matchMedia("(prefers-reduced-motion:reduce)").matches,
     );
-    assert.equal(animation, drawing && !reduced ? "draw" : "none");
+    assert.equal(animation, drawing && !reduced ? "trace" : "none");
     assert.equal(
       await art.evaluate((el) => getComputedStyle(el).pointerEvents),
       "none",
     );
   }
   const homeScene = await p.locator(".botanical").getAttribute("data-scene");
-  await press("s", "/sketches");
+  await navigate("/sketches");
   assert.equal(
     await p.locator(".botanical").getAttribute("data-scene"),
     homeScene,
@@ -288,9 +256,16 @@ try {
   await p.keyboard.press("ArrowLeft");
   await p.keyboard.press("Escape");
   await p.locator("dialog").waitFor({ state: "hidden" });
-  await press("b", "/blog");
+  await navigate("/blog");
   await checkArtwork(p);
   assert.equal(await p.locator("h1").innerText(), "Blogs");
+  await p.keyboard.press("h");
+  assert.equal(p.url(), url("/blog"));
+  const dateFont = await p
+    .locator("article time")
+    .first()
+    .evaluate((el) => getComputedStyle(el).fontFamily);
+  assert.match(dateFont, /^"?SF Mono"?/);
   const blogs = await p
     .locator("article h2 a")
     .evaluateAll((a) => a.map((x) => x.getAttribute("href")));
@@ -326,7 +301,7 @@ try {
   }
   await p.locator("main article>a").first().click();
   await p.waitForURL(url("/blog"));
-  await press("p", "/projects");
+  await navigate("/projects");
   await checkArtwork(p);
   const projects = await p
     .locator("article h2 a")
@@ -345,7 +320,7 @@ try {
   }
   await p.locator("main article>a").click();
   await p.waitForURL(url("/projects"));
-  await press("h", "/");
+  await navigate("/");
   await checkArtwork(p);
   const scene = () => p.locator(".botanical").getAttribute("data-scene");
   const arrangements = new Set([await scene()]);
@@ -434,18 +409,24 @@ try {
         );
       layout ??= geometry;
       assert.deepEqual(geometry, layout, width + " layout " + path);
-      if (path !== "/") {
-        assert(
-          await p.getByRole("link", { name: "Home", exact: true }).isVisible(),
-        );
-      } else {
+      const [left, columnWidth] = geometry[1];
+      // The browser reserves a stable scrollbar gutter outside the body.
+      const pageWidth = await p.evaluate(() => document.body.clientWidth);
+      assert(
+        Math.abs(left * 2 + columnWidth - pageWidth) < 1,
+        "Centered column on " + path,
+      );
+      assert.equal(geometry[0][0], left);
+      assert.equal(geometry[0][1], columnWidth);
+      assert(
+        await p.getByRole("link", { name: "Home", exact: true }).isVisible(),
+      );
+      assert.equal(await p.locator(".topnav a[aria-current]").count(), 1);
+      if (path === "/") {
         await checkArtwork(p);
-        const name = await p.locator(".identity").boundingBox();
+        const name = await p.locator("main h1").boundingBox();
         const nav = await p.locator(".topnav").boundingBox();
-        assert(
-          nav.x >= name.x + name.width + 8 &&
-            Math.abs(nav.y + nav.height / 2 - name.y - name.height / 2) < 2,
-        );
+        assert(name.x === nav.x && name.y >= nav.y + nav.height + 24);
         assert.equal(await p.locator(".bio a").count(), 2);
         await p.locator(".theme-switch").click();
         await p.mouse.move(0, 0);
@@ -495,7 +476,6 @@ try {
   observe(m);
   await m.goto(base);
   await checkArtwork(m);
-  assert.equal(await m.locator(".curtain").count(), 0);
   const link = m.locator("button.story-link").first();
   await link.tap();
   await m.locator('[aria-hidden="false"] .story-meta').waitFor();
