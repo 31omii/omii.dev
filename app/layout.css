@@ -207,7 +207,7 @@
   right: 0;
   bottom: 0;
   width: min(520px, 54svh, (100% - var(--column)) / 2);
-  aspect-ratio: 660 / 790;
+  aspect-ratio: 600 / 680;
   z-index: -1;
   pointer-events: none;
   color: var(--color-ink);
@@ -215,21 +215,23 @@
   stroke-width: 1.65;
   transition: color 0.3s;
 }
-.botanical .fine {
+.botanical .veins {
   opacity: 0.56;
   stroke-width: 1.1;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .botanical[data-draw] path {
+  .botanical[data-draw] :is(path, circle) {
     stroke-dasharray: 1;
     animation: trace var(--duration) cubic-bezier(0.3, 0.5, 0.4, 1)
       calc(0.32s + var(--start)) both;
   }
   @keyframes trace {
     from {
+      visibility: hidden;
       stroke-dashoffset: 1;
     }
     to {
+      visibility: visible;
       stroke-dashoffset: 0;
     }
   }
@@ -242,7 +244,7 @@
 @media (max-width: 1079px) {
   .site {
     --art-width: min(70vw, 31svh, 350px);
-    padding-bottom: calc(var(--art-width) * 790 / 660 + 24px);
+    padding-bottom: calc(var(--art-width) * 680 / 600 + 24px);
   }
   .botanical {
     position: absolute;
