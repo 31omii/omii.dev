@@ -4,6 +4,7 @@ export default withMDX({
   pageExtensions: ["tsx", "ts", "mdx", "js", "jsx"],
   devIndicators: false,
   agentRules: false,
+  experimental: { agentUpgrade: false },
   poweredByHeader: false,
   async headers() {
     return [
