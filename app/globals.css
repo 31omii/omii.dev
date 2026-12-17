@@ -1,14 +1,19 @@
 @import "tailwindcss";
+@import "./layout.css";
 @theme {
-  --font-sans: "Open Runde", Arial, sans-serif;
-  --font-mono: "Open Runde", Arial, sans-serif;
+  --font-sans: "Geist Variable", Arial, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, monospace;
+  --color-ink: #1b1b1c;
+  --color-paper: #fdfdfc;
+  --color-pen: #1f2126;
+  --color-rule: #e6e6e4;
   --color-zinc-500: #4f4f56;
   --color-zinc-600: #3b3b42;
   --color-zinc-700: #2f2f35;
 }
 body {
-  background: #fcfaf7;
-  color: #09090b;
+  background: var(--color-paper);
+  color: var(--color-ink);
   font: 400 0.875rem/1.7 var(--font-sans);
   letter-spacing: -0.02em;
 }
@@ -21,13 +26,13 @@ textarea {
   letter-spacing: inherit;
 }
 :focus-visible {
-  outline: 2px solid #71717a;
+  outline: 2px solid var(--color-pen);
   outline-offset: 3px;
   border-radius: 2px;
 }
-.topnav {
-  white-space: nowrap;
-  background: rgb(252 250 247/0.9);
+::selection {
+  background: #dce6ff;
+  color: #172753;
 }
 
 .curtain:not([hidden]) {
@@ -44,7 +49,7 @@ textarea {
 .opening {
   width: min(96vw, 670px);
   overflow: visible;
-  font: 700 18px/1 var(--font-sans);
+  font: 700 18px/1 var(--font-mono);
   letter-spacing: 0;
   white-space: pre;
 }
@@ -162,13 +167,12 @@ textarea {
   --lean: -1deg;
 }
 .collection-title {
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  font: 500 1rem/1.25 var(--font-sans);
   position: relative;
   letter-spacing: -0.02em;
 }
 .collection:is(:hover, :focus-visible) {
-  color: #09090b;
+  color: var(--color-pen);
 }
 .collection-title::after {
   position: absolute;
@@ -246,24 +250,22 @@ textarea {
   }
 }
 .sketch-gallery {
-  height: calc(100dvh - 68px);
   display: flex;
   flex-direction: column;
 }
 .collection-heading {
-  padding-top: clamp(0.5rem, 3vh, 2rem);
-  max-width: 42rem;
+  width: min(100%, 42rem);
+  margin-inline: auto;
 }
 .sketch-window {
   position: relative;
   isolation: isolate;
   flex: 1;
   min-height: 0;
-  margin-inline: calc(50% - 50vw);
   container-type: size;
 }
 .sketch-strip {
-  --frame: min(76cqh, 110cqw, 680px);
+  --frame: min(76cqh, 95cqw, 680px);
   position: absolute;
   inset: 0;
   display: flex;
@@ -387,26 +389,10 @@ html:has(dialog[open]) {
     visibility: hidden;
   }
 }
-.rule {
+.story-panels {
   transition: height 0.36s cubic-bezier(0.65, 0, 0.35, 1);
 }
-.vertical {
-  position: absolute;
-  right: calc(100% + 8px);
-  top: 0;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  display: flex;
-  gap: 8px;
-  white-space: nowrap;
-  font: 10px/1 var(--font-sans);
-  letter-spacing: 0;
-  color: #a1a1aa;
-}
-.vertical b {
-  font-weight: 500;
-  color: #52525b;
-}
+
 .project-name {
   position: relative;
   display: inline-block;
@@ -416,11 +402,11 @@ html:has(dialog[open]) {
   content: "";
   position: absolute;
   pointer-events: none;
-  bottom: -0.08em;
+  bottom: 0.16em;
   left: 0;
   right: 0;
   height: 1px;
-  background: currentColor;
+  background: #b0b0b3;
   transform-origin: center;
   transform: scaleX(0);
   transition: transform 0.44s cubic-bezier(0.65, 0, 0.35, 1);
@@ -446,7 +432,7 @@ html:has(dialog[open]) {
 .glint::before {
   content: attr(data-copy);
   display: inline-block;
-  color: #2f2f35;
+  color: #878787;
   white-space: nowrap;
   animation: hold-type 2.3s linear infinite;
 }
@@ -469,7 +455,7 @@ html:has(dialog[open]) {
   }
 }
 .reveal:before {
-  content: ": ";
+  content: ". ";
 }
 .reveal span {
   display: inline-block;
@@ -623,12 +609,11 @@ html:has(dialog[open]) {
   color: #2f2f35;
 }
 .prose p {
-  line-height: 1.375;
+  line-height: 1.75;
 }
 .prose :is(h1, h2, h3, h4, h5, h6) {
   width: fit-content;
-  font-size: 1.25rem;
-  line-height: 1.75rem;
+  font: 550 1.35rem/1.35 var(--font-sans);
   color: #09090b;
   font-weight: 500;
   margin: 2rem 0 0.75rem;
@@ -666,7 +651,7 @@ html:has(dialog[open]) {
   margin-top: 0.75rem;
 }
 .prose a {
-  color: #09090b;
+  color: var(--color-pen);
   text-underline-offset: 3px;
 }
 .prose a:hover {

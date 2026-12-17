@@ -21,7 +21,7 @@ export function Social() {
       </g>,
     ],
     [
-      "linkedin",
+      "LinkedIn",
       p.linkedin,
       <g key="in">
         <rect x="1" y="1" width="14" height="14" rx="2" />
@@ -34,7 +34,7 @@ export function Social() {
       </g>,
     ],
     [
-      "email",
+      "Email",
       p.email ? "mailto:" + p.email : "",
       <path
         key="mail"
@@ -45,7 +45,7 @@ export function Social() {
     ],
   ] as const;
   return (
-    <div className="flex flex-wrap gap-x-5 gap-y-3">
+    <div className="social">
       {links.map(
         ([label, url, icon]) =>
           url && (
@@ -54,12 +54,12 @@ export function Social() {
               data-perch={label}
               aria-label={label}
               href={url}
-              className="flex items-center gap-2 transition-colors duration-200 hover:text-zinc-950"
+              className="flex items-center gap-1.5"
             >
               <svg width="16" height="16" fill="currentColor" aria-hidden>
                 {icon}
               </svg>
-              <span className="hidden sm:inline">{label}</span>
+              <span>{label}</span>
             </a>
           ),
       )}

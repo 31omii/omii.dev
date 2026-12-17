@@ -20,7 +20,7 @@ function folder(id: string, title: string, descriptions: string[]): Collection {
   };
 }
 export const sketches = [
-  folder("naruto", "naruto", [
+  folder("naruto", "Naruto", [
     "Kakashi and Obito in blue and red",
     "Itachi and the Sharingan in red pencil",
     "Naruto and Kurama",
@@ -32,7 +32,7 @@ export const sketches = [
     "A shinobi selfie in red and black",
     "Minato’s Hokage cloak",
   ]),
-  folder("jjk", "jujutsu kaisen", [
+  folder("jjk", "Jujutsu Kaisen", [
     "Gojo in blue, black and red",
     "Yuta and Rika",
     "Gojo in round glasses",
@@ -44,7 +44,7 @@ export const sketches = [
     "Sukuna in pencil",
     "Geto and Gojo",
   ]),
-  folder("doodles", "doodles", [
+  folder("doodles", "Doodles", [
     "Colour, flowers and a skateboard",
     "A yellow puffer and a blue deck",
     "Red stripes and blue goggles",
@@ -57,7 +57,3 @@ export const sketches = [
     "Sunglasses and a peace sign",
   ]),
 ];
-// Keep all three homepage previews on the same subject as collections grow.
-export const photos = sketches
-  .filter(({ works }) => works.length >= 3)
-  .map(({ works }) => works.slice(0, 3));

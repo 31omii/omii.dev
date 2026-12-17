@@ -1,12 +1,34 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { profile } from "@/data/profile";
+
+function LocalTime() {
+  const [time, setTime] = useState("");
+  useEffect(() => {
+    const clock = new Intl.DateTimeFormat("en-GB", {
+      timeZone: profile.timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    const tick = () => setTime(clock.format(new Date()));
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <div className="local-time">
+      {profile.location} <span aria-hidden>·</span> <time>{time}</time>
+    </div>
+  );
+}
+
 const pages = [
-  ["h", "home", "/"],
-  ["b", "blog", "/blog"],
-  ["p", "projects", "/projects"],
-  ["s", "sketches", "/sketches"],
+  ["h", "Home", "/"],
+  ["b", "Blog", "/blog"],
+  ["p", "Projects", "/projects"],
+  ["s", "Sketches", "/sketches"],
 ];
 export function Navigation() {
   const path = usePathname(),
@@ -39,29 +61,31 @@ export function Navigation() {
     };
   }, [router]);
   return (
-    <nav
-      aria-label="Main"
-      className="topnav sticky top-0 z-[100] flex items-center gap-3 min-[370px]:gap-4 sm:gap-6 py-6 text-sm max-[350px]:text-xs backdrop-blur-md transition-[opacity,transform] duration-300"
-    >
-      {pages.map(([k, label, href]) => (
-        <Link
-          key={k}
-          href={href}
-          aria-current={
-            (href === "/" ? path === "/" : path.startsWith(href))
-              ? "page"
-              : undefined
-          }
-          aria-keyshortcuts={k}
-          className="text-zinc-500 transition-colors duration-200 hover:text-zinc-900 aria-[current=page]:text-zinc-950"
-        >
-          <span className="mr-1 text-zinc-500" aria-hidden>
-            [{k}]
-          </span>
-          {label}
+    <header className="mast">
+      <div className="identity">
+        <Link href="/" data-perch="name">
+          {profile.name}
         </Link>
-      ))}
-    </nav>
+        <LocalTime />
+      </div>
+      <nav aria-label="Main" className="topnav">
+        {pages.map(([k, label, href]) => (
+          <Link
+            key={k}
+            href={href}
+            aria-current={
+              (href === "/" ? path === "/" : path.startsWith(href))
+                ? "page"
+                : undefined
+            }
+            aria-keyshortcuts={k}
+          >
+            {label}
+            <kbd aria-hidden="true">{k}</kbd>
+          </Link>
+        ))}
+      </nav>
+    </header>
   );
 }
 function Letters({ art }: { art: string }) {

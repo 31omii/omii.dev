@@ -13,7 +13,7 @@
   "packageManager": "pnpm@11.25.0",
   "type": "module",
   "dependencies": {
-    "@fontsource/open-runde": "^5.3.1",
+    "@fontsource-variable/geist": "^5.3.1",
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
     "@next/mdx": "16.5.1",
