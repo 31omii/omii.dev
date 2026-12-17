@@ -1,16 +1,18 @@
+import { PageArt } from "@/components/page-art";
 import { posts, pretty } from "@/lib/posts";
 import Link from "next/link";
 import { meta } from "@/lib/site";
 export const metadata = meta(
-  "blog",
+  "Blogs",
   "Notes on how I build things, starting with my terminal coding agent.",
   "/blog",
 );
 export default function Blog() {
   return (
     <div className="index-page">
+      <PageArt page="blogs" />
       <h1 className="index-title" data-perch="blog">
-        Blog
+        Blogs
       </h1>
 
       {posts().map((p) => (

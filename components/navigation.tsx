@@ -17,7 +17,7 @@ function toggleTheme() {
 const pages = [
   ["h", "Home", "/"],
   ["p", "Projects", "/projects"],
-  ["b", "Blog", "/blog"],
+  ["b", "Blogs", "/blog"],
   ["s", "Sketches", "/sketches"],
 ];
 export function Navigation({ name }: { name: string }) {

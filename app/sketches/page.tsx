@@ -1,3 +1,4 @@
+import { PageArt } from "@/components/page-art";
 import Image from "next/image";
 import Link from "next/link";
 import { profile } from "@/data/profile";
@@ -44,6 +45,7 @@ function Collections() {
 export default function Sketches() {
   return (
     <div className="index-page">
+      <PageArt page="sketches" />
       <h1 className="index-title" data-perch="sketches">
         Sketches
       </h1>

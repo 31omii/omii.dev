@@ -86,6 +86,7 @@
 }
 .site:has(.home) {
   --left: max(10vw, (100vw - 1170px)/2);
+  --art-height: min(78svh, 54vw);
   width: 100%;
   padding: clamp(70px, 18svh, 220px) 8vw 70px var(--left);
   min-height: 100svh;
@@ -174,6 +175,18 @@
   margin-top: 36px;
   font-size: 16px;
 }
+@media (min-width: 1201px) {
+  /* Line the icons up with the lower blooms, leaving room for longer bios. */
+  .home {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(var(--art-height) * 0.6);
+  }
+  .contact {
+    margin-top: auto;
+    padding-top: 36px;
+  }
+}
 .social {
   gap: 13px;
   margin-left: -9px;
@@ -212,7 +225,7 @@
   position: fixed;
   right: -1vw;
   top: calc(clamp(70px, 18svh, 220px) + 40px);
-  height: min(78svh, 54vw);
+  height: var(--art-height);
   aspect-ratio: 600/680;
   pointer-events: none;
   z-index: -1;
@@ -441,7 +454,7 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .index-page,
+  .index-page > :not(.page-art),
   .reading,
   .home,
   .sketch-gallery {

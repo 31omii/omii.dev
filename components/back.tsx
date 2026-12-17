@@ -8,7 +8,7 @@ export function Back({ blog = false }: { blog?: boolean }) {
       <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden>
         <path d="M14 8H3m5-5L3 8l5 5" fill="none" stroke="currentColor" />
       </svg>
-      Back to {blog ? "blog" : "projects"}
+      Back to {blog ? "blogs" : "projects"}
     </Link>
   );
 }

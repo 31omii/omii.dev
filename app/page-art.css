@@ -1,0 +1,91 @@
+.site:has(.page-art) {
+  isolation: isolate;
+}
+.page-art {
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  width: clamp(235px, 25vw, 440px);
+  right: -2vw;
+  bottom: -2vw;
+  color: var(--color-ink);
+  opacity: 0.32;
+  stroke-width: 1.3;
+  mask-image: linear-gradient(110deg, transparent, black 58%);
+}
+.page-art[data-art="blogs"] {
+  width: clamp(300px, 34vw, 610px);
+  right: 5vw;
+  bottom: 3vh;
+  opacity: 0.38;
+}
+.page-art[data-art="sketches"] {
+  opacity: 0.21;
+  right: -4vw;
+  stroke-width: 1.1;
+}
+@media (max-width: 1120px) {
+  .site:has(.page-art) {
+    position: relative;
+    min-height: 100svh;
+    padding-bottom: clamp(154px, 27vw, 245px);
+  }
+  .page-art[data-art] {
+    position: absolute;
+    width: clamp(165px, 30vw, 245px);
+    bottom: 0;
+    right: 0;
+    mask-image: none;
+  }
+  .site:has([data-art="blogs"]) {
+    padding-bottom: clamp(190px, 40vw, 385px);
+  }
+  .page-art[data-art="blogs"] {
+    width: clamp(200px, 44vw, 420px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .block-unit {
+    animation: build-block 6s ease-in-out infinite;
+  }
+  @keyframes build-block {
+    0%,
+    70%,
+    100% {
+      transform: translateY(0);
+    }
+    35% {
+      transform: translateY(-66px);
+    }
+  }
+  .trail {
+    animation: ink-flow 4s linear infinite;
+  }
+  @keyframes ink-flow {
+    to {
+      stroke-dashoffset: -65;
+    }
+  }
+  .plane {
+    transform-origin: 390px 146px;
+    animation: glide 6s ease-in-out infinite;
+  }
+  @keyframes glide {
+    0%,
+    100% {
+      transform: translate(-7px, 8px) rotate(4deg);
+    }
+    50% {
+      transform: translate(10px, -14px) rotate(-5deg);
+    }
+  }
+  .rosette {
+    transform-origin: center;
+    animation: compass-turn 80s linear infinite;
+  }
+  @keyframes compass-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

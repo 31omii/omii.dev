@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./layout.css";
+@import "./page-art.css";
 @theme {
   --font-sans: "Allo", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
