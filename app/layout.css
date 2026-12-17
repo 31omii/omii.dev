@@ -206,27 +206,24 @@
   position: fixed;
   right: 0;
   bottom: 0;
-  width: min(440px, 50svh, (100% - var(--column)) / 2);
-  aspect-ratio: 600 / 680;
+  width: min(520px, 54svh, (100% - var(--column)) / 2);
+  aspect-ratio: 660 / 790;
   z-index: -1;
   pointer-events: none;
   color: var(--color-ink);
-  opacity: 0.33;
-  stroke-width: 1.8;
+  opacity: 0.5;
+  stroke-width: 1.65;
   transition: color 0.3s;
 }
-.botanical .veins {
-  opacity: 0.58;
+.botanical .fine {
+  opacity: 0.56;
   stroke-width: 1.1;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .botanical[data-draw] .stem {
+  .botanical[data-draw] path {
     stroke-dasharray: 1;
-    animation: trace 1.85s cubic-bezier(0.3, 0.5, 0.4, 1) both;
-    animation-delay: inherit;
-  }
-  .botanical[data-draw] :is(.leaf, .bloom) {
-    animation: unfurl 1.25s ease-out both;
+    animation: trace var(--duration) cubic-bezier(0.3, 0.5, 0.4, 1)
+      calc(0.32s + var(--start)) both;
   }
   @keyframes trace {
     from {
@@ -236,17 +233,16 @@
       stroke-dashoffset: 0;
     }
   }
-  @keyframes unfurl {
-    from {
-      opacity: 0;
-      transform: scale(0.4) rotate(-12deg);
-    }
+}
+@media (min-width: 1080px) {
+  .site:has(.home) .botanical {
+    width: min(540px, 54svh, (100% - var(--column)) / 2 + 4vw);
   }
 }
 @media (max-width: 1079px) {
   .site {
-    --art-width: min(64vw, 28svh, 300px);
-    padding-bottom: calc(var(--art-width) * 680 / 600 + 36px);
+    --art-width: min(70vw, 31svh, 350px);
+    padding-bottom: calc(var(--art-width) * 790 / 660 + 24px);
   }
   .botanical {
     position: absolute;

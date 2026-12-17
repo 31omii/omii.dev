@@ -1,128 +1,161 @@
 "use client";
-import { useEffect, useState } from "react";
 
-// Five arrangements of three blooms. Each starts at the right edge of the viewport.
+import { useEffect, useState, type CSSProperties } from "react";
+
+// Coordinates of the stem joints in the drawing, followed by scale and tilt.
 const arrangements = [
   [
-    [124, 285, 75],
-    [277, 107, 61],
-    [409, 345, 65],
+    [174, 450, 1.03, -36],
+    [365, 290, 1.26, -22],
+    [555, 178, 0.82, 4],
   ],
   [
-    [133, 400, 57],
-    [251, 162, 81],
-    [470, 254, 45],
+    [175, 359, 1.14, -34],
+    [354, 486, 0.83, -26],
+    [481, 224, 1.2, -10],
   ],
   [
-    [105, 246, 66],
-    [278, 132, 70],
-    [333, 421, 57],
+    [168, 459, 0.98, -44],
+    [295, 229, 1.08, -19],
+    [508, 364, 1.16, 5],
   ],
   [
-    [109, 371, 64],
-    [189, 161, 78],
-    [403, 256, 62],
+    [147, 364, 0.94, -21],
+    [370, 330, 1.28, -14],
+    [550, 192, 0.88, 4],
   ],
   [
-    [114, 327, 76],
-    [310, 243, 62],
-    [430, 102, 50],
+    [188, 455, 1.15, -32],
+    [318, 218, 0.99, -17],
+    [521, 365, 1.15, -5],
   ],
 ];
 
-function flower(petals: number) {
-  return (
-    <>
-      {Array.from({ length: petals }, (_, i) => {
-        const n = 100 + Math.sin(i * 5) * 10;
-        const w = 265 / petals;
-        return (
-          <g
-            key={i}
-            transform={`rotate(${(360 * i) / petals + Math.cos(i * 8) * 4}) scale(${w / 30} ${n / 100})`}
-          >
-            <path d="M-6-14 C-18-31 -40-77 -21-96 Q-13-105 -4-98 Q0-95 5-101 C17-116 36-89 26-65 Q22-42 7-14" />
-            <path
-              className="veins"
-              d="M-3-15 Q-16-51 -11-88 M3-16 C13-34 17-63 14-87 M0-16 Q-1-47 4-71 M6-21 Q19-43 22-66 M-7-21 Q-22-55 -20-70 M-16-96l7 5 M10-101l-5 7"
-            />
-          </g>
-        );
-      })}
-      <circle r="16" />
-      {Array.from({ length: 36 }, (_, i) => {
-        const a = i * 2.4,
-          r = Math.sqrt(i) * 2.9;
-        return (
-          <circle
-            key={i}
-            cx={Math.sin(a) * r}
-            cy={Math.cos(a) * r}
-            r={1 + (i % 4) * 0.26}
-          />
-        );
-      })}
-    </>
-  );
-}
+function wildflower(
+  [x, y, scale, angle]: number[],
+  index: number,
+  variant: number,
+) {
+  const stems: React.ReactNode[] = [];
+  const florets: React.ReactNode[] = [];
+  function addStroke(paths: React.ReactNode[]) {
+    return (
+      d: string,
+      start: number,
+      duration: number,
+      weight?: "fine" | "stem",
+    ) => {
+      paths.push(
+        <path
+          key={paths.length}
+          d={d}
+          className={weight}
+          pathLength={1}
+          style={
+            {
+              "--start": (start + index * 0.24).toFixed(2) + "s",
+              "--duration": duration + "s",
+            } as CSSProperties
+          }
+        />,
+      );
+    };
+  }
+  const stem = addStroke(stems);
+  const flower = addStroke(florets);
 
-function sprig(x: number, y: number, r: number, i: number, variant: number) {
-  const start = 570 + i * 38;
-  const bend = i === 0 ? 40 : i === 1 ? -30 : 74;
-  const dx = 665 - x,
-    dy = start - y;
-  const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
-  const stem = `M665 ${start} Q${x + dx * 0.27 + bend} ${y + dy * 0.74} ${x + 6} ${y + 12}`;
+  // Two branches enter from the right. The upper stem forks from the middle one.
+  const [base, root] = index === 0 ? [685, 747] : [594, 652];
+  const bend = x + (index === 2 ? 14 : 40);
+  const rise = root - (root - y) * 0.23;
+  const trunk = index === 1 ? "M685 719 Q631 692 594 652" : `M${base} ${root}`;
+  stem(`${trunk} Q${bend} ${rise} ${x} ${y}`, 0, 1.52, "stem");
+  stem(`${trunk} Q${bend - 12} ${rise + 9} ${x + 2} ${y}`, 0.07, 1.52, "fine");
+  if (index === 2) stem("M588 656 q-2 -10 11 -8 q5 10 -11 8", 0, 0.22);
+
+  // Place leaves and buds along each curve, angled from its tangent.
+  for (let j = 0; j < 3; j++) {
+    if (index === 2 && j === 0) continue;
+    const t = 0.28 + j * 0.24;
+    const u = 1 - t;
+    const px = u * u * base + 2 * t * u * bend + t * t * x;
+    const py = u * u * root + 2 * t * u * rise + t * t * y;
+    const dir = Math.atan2(
+      u * (rise - root) + t * (y - rise),
+      u * (bend - base) + t * (x - bend),
+    );
+    const tilt = dir + ((j + index) % 2 ? 1 : -1) * (0.76 + j * 0.13);
+    const len = (103 - 17 * j) * Math.min(1, scale);
+    const dx = len * Math.cos(tilt),
+      dy = len * Math.sin(tilt);
+    const leaf = (a: number, b: number) =>
+      `${px + a * dx - b * dy} ${py + a * dy + b * dx}`;
+    const start = (index === 1 ? 0.52 : 0.25) + t * 1.1;
+    if (j === 2) {
+      stem(
+        `M${px} ${py}q${dx * 0.4} ${dy * 0.23} ${dx} ${dy}Q${leaf(1.22, -0.26)} ${leaf(1.5, 0)} Q${leaf(1.25, 0.2)} ${leaf(1, 0)}`,
+        start,
+        0.7,
+      );
+      stem(
+        `M${leaf(1, 0)} Q${leaf(1.2, -0.09)} ${leaf(1.5, 0)}`,
+        start + 0.33,
+        0.4,
+        "fine",
+      );
+    } else {
+      stem(
+        `M${px} ${py} C${leaf(0.24, -0.23)} ${leaf(0.68, -0.17)} ${leaf(1, 0)} Q${leaf(0.26, 0.22)} ${px} ${py}`,
+        start,
+        0.85,
+      );
+      stem(
+        `M${px} ${py} Q${leaf(0.4, -0.07)} ${leaf(1, 0)} M${leaf(0.25, -0.02)}L${leaf(0.43, -0.14)} M${leaf(0.47, -0.03)} L${leaf(0.68, 0.07)}`,
+        start + 0.2,
+        0.58,
+        "fine",
+      );
+    }
+  }
+
+  // Shorter spokes sit in the centre of the loose oval flower head.
+  const count = Math.round(29 * scale);
+  flower("M-6 -1q6 -5 12 0q-6 6 -12 0 M-3 3q4 3 7 0", 1.42, 0.23);
+  flower(
+    "M-94 -108C-94 -169 96 -171 94 -107S-94 -47 -94 -108Z",
+    2.1,
+    1.24,
+    "fine",
+  );
+  for (let n = 0; n < count; n++) {
+    const a = n * 2.4 + variant * 1.31 + index;
+    const r = Math.sqrt((n + 1) / count);
+    const fx = 95 * r * Math.cos(a);
+    const fy = -109 + 45 * r * Math.sin(a);
+    const start = 1.52 + 0.46 * (fx / 190 + 0.5) + 0.16 * r;
+    const size = 6.4 + 2.3 * Math.sin(7 * a);
+    flower(
+      `M0 0 Q${fx * 0.22 + 8 * Math.sin(a * 3)} ${fy * 0.77} ${fx} ${fy}`,
+      start,
+      0.87,
+      n % 3 === 0 ? "fine" : undefined,
+    );
+    // Draw a small uneven five-petal outline around the tip of each spoke.
+    const petal = (i: number, k: number) =>
+      `${fx + size * k * Math.cos(a + i * Math.PI * 0.4)} ${fy + size * k * 0.86 * Math.sin(a + i * Math.PI * 0.4)}`;
+    let outline = "M" + petal(0, 0.53);
+    for (let i = 0; i < 5; i++)
+      outline += `Q${petal(i + 0.5, 1.65)} ${petal(i + 1, 0.53)}`;
+    flower(outline + "Z", start + 0.86, 0.62);
+  }
   return (
-    <g key={i} style={{ animationDelay: i * 0.23 + "s" }}>
-      <path pathLength="1" className="stem" d={stem} />
-      <path
-        pathLength="1"
-        className="stem veins"
-        d={stem}
-        transform="translate(2 -2)"
-      />
-      {[0.32, 0.55, 0.76].map((t, j) => {
-        const lx = x + dx * t * t + 2 * t * (1 - t) * (dx * 0.27 + bend);
-        const ly = y + dy * t * t + 2 * t * (1 - t) * dy * 0.74;
-        const side = (i + j + variant) % 2 ? 1 : -1;
-        return (
-          <g
-            key={j}
-            transform={`translate(${lx} ${ly}) rotate(${angle + side * (42 + 9 * j)}) scale(${0.66 + 0.14 * j} ${side * (0.58 + i * 0.1)})`}
-          >
-            <g
-              className="leaf"
-              style={{ animationDelay: 0.55 + (2 - j) * 0.33 + i * 0.25 + "s" }}
-            >
-              {j === 1 ? (
-                <>
-                  <path d="M0 0 Q-40 13-90-10 M-90-10 Q-119-5-113-38 Q-84-36-90-10Z" />
-                  <path
-                    className="veins"
-                    d="M-90-10 Q-107-23-113-38 M-94-10 Q-115-17-113-38 M-90-11l-19 4 M-90-11l4-16"
-                  />
-                </>
-              ) : (
-                <>
-                  <path d="M0 0 Q-65 58-131 13 C-98 16-61-43 0 0Z" />
-                  <path d="M-2 1 Q-49-1-121 13" />
-                  <path
-                    className="veins"
-                    d="M-17 0l-23-13 M-30 1l-25-14 M-49 3l-22-12 M-64 5l-17-8 M-26 1l-15 18 M-46 3l-18 22 M-67 6l-17 19 M-84 8l-15 13"
-                  />
-                </>
-              )}
-            </g>
-          </g>
-        );
-      })}
+    <g key={index}>
+      {stems}
       <g
-        transform={`translate(${x} ${y}) rotate(${variant * 29 + i * 64}) scale(${r / 100} ${r / 115})`}
+        className="bloom"
+        transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}
       >
-        <g className="bloom" style={{ animationDelay: 1.05 + i * 0.26 + "s" }}>
-          {flower(8 + ((variant + i) % 5))}
-        </g>
+        {florets}
       </g>
     </g>
   );
@@ -171,13 +204,13 @@ export function Botanical() {
       data-scene={scene}
       data-draw={draw || undefined}
       aria-hidden="true"
-      viewBox="0 0 600 680"
+      viewBox="0 0 660 790"
       fill="none"
       stroke="currentColor"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {arrangements[scene].map(([x, y, r], i) => sprig(x, y, r, i, scene))}
+      {arrangements[scene].map((joint, i) => wildflower(joint, i, scene))}
     </svg>
   );
 }
