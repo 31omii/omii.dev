@@ -21,12 +21,13 @@ Open the address printed by Next.js. Stop the server with Ctrl+C before switchin
 | `data/projects.ts` | Project summaries, details, links and display order |
 | `data/sketches.ts` | Drawing collections and ordered descriptions |
 | `app/layout.tsx`, `app/layout.css` | Fonts, first-paint theme, responsive layout and navigation |
-| `app/globals.css` | Theme colors, gallery, article styling and motion preferences |
+| `app/globals.css` | Theme colors, article styling and motion preferences |
 | `components/navigation.tsx`, `components/social.tsx` | Navigation shortcuts, theme control and social icons |
 | `components/home.tsx` | Interactive descriptions on hover, focus and tap |
 | `components/botanical.tsx` | Five line drawings. Each flower uses an x coordinate, y coordinate and radius. |
-| `components/butterflies.tsx`, `components/lines.tsx` | Butterflies and the project background |
-| `components/gallery.tsx` | Vertical gallery, fullscreen view and arrow keys |
+| `components/butterflies.tsx` | Butterfly motion and perches |
+| `components/page-art.tsx`, `app/page-art.css` | Animated blocks on Projects, a paper plane on Blogs and a rosette on Sketches |
+| `app/sketches/page.tsx`, `components/gallery.tsx`, `app/gallery.css` | Collection previews, vertical gallery, blurred fullscreen viewer and arrow keys |
 | `lib/site.ts`, `app/sitemap.ts`, `app/robots.ts` | Metadata, site links and crawling |
 | `app/api/feedback/route.ts` | Feedback validation, rate limiting and delivery |
 
@@ -34,9 +35,9 @@ The first visit follows the device theme. The sun or moon button saves a prefere
 
 ## Add content
 
-**Blog.** Copy `content/posts/one-more-file.mdx` to a new lowercase, hyphenated filename. Set the title, description, date, optional updatedAt and published flag. Use YYYY-MM-DD for dates. Only trusted files with `published: true` become routes. The filename determines the URL. `lib/posts.ts` reads frontmatter and `app/blog/[slug]/page.tsx` renders the article. Shared MDX components live in `mdx-components.tsx`.
+**Blogs** (`/blog`). Copy `content/posts/one-more-file.mdx` to a new lowercase, hyphenated filename. Set the title, description, date, optional updatedAt and published flag. Use YYYY-MM-DD for dates. Only trusted files with `published: true` become routes. The filename determines the URL. `lib/posts.ts` reads frontmatter and `app/blog/[slug]/page.tsx` renders the article. Shared MDX components live in `mdx-components.tsx`.
 
-**Sketches.** Keep originals outside Git or in the ignored `originals/` folder. For example, run `pnpm art doodles "originals/new-drawing.jpg"` to create the next compressed WebP. Add its description to the matching collection in `data/sketches.ts` before importing another drawing. Run `pnpm art` to check that every file is listed once. Commit the WebP and metadata together.
+**Sketches.** The first four drawings in each collection supply its previews. Keep originals outside Git or in the ignored `originals/` folder. For example, run `pnpm art doodles "originals/new-drawing.jpg"` to create the next compressed WebP. Add its description to the matching collection in `data/sketches.ts` before importing another drawing. Run `pnpm art` to check that every file is listed once. Commit the WebP and metadata together.
 
 ## Check and deploy
 
