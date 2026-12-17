@@ -1,83 +1,56 @@
-function Blocks() {
-  return Array.from({ length: 16 }, (_, i) => {
-    const row = Math.floor(i / 4);
-    const column = i % 4;
-    const x = 240 + (column - row) * 51;
-    const y = 114 + (column + row) * 30;
-    return (
-      <g key={i} transform={`translate(${x} ${y})`}>
-        <path d="M0 28v74" opacity=".5" strokeDasharray="2 5" />
-        <g
-          className="block-unit"
-          style={{ animationDelay: -(row * 0.75 + column * 1.2) + "s" }}
-        >
-          <path d="M0 0l44 26v51l-44 26-44-26V26Z" fill="var(--color-paper)" />
-          <path d="M-44 26 0 52l44-26M0 52v51" />
-          <path
-            d="M-44 26 0 52v51l-44-26Z"
-            fill="currentColor"
-            fillOpacity=".16"
-          />
-        </g>
-      </g>
-    );
-  });
+"use client";
+
+import { useEffect, useRef, type CSSProperties } from "react";
+
+type Page = "projects" | "blogs" | "sketches";
+
+// Each line is a different section through the same family of curves.
+// The extra length at both ends leaves room for drift on narrow screens.
+function line(page: Page, t: number) {
+  switch (page) {
+    case "projects":
+      return `M-200 ${110 + t * 300} Q${470 + t * 170} ${1250 + t * t * 750} 1200 ${60 + t * 190}`;
+    case "blogs":
+      return `M-200 ${660 + t * 350} C${110 + t * 180} ${-10 + t * 640} ${650 - t * 250} ${1470 - t * 240} 1200 ${320 + t * 270}`;
+    case "sketches":
+      return `M-200 ${810 + t * 260} C${150 + t * 120} ${50 + t * 470} ${370 - t * 70} ${1130 + t * 80} ${560 + t * 65} 805 C${720 + t * 130} ${390 + t * 150} ${130 + t * 130} ${510 + t * 470} ${590 + t * 30} ${900 - t * 70} Q900 ${1100 - t * 260} 1200 ${20 + t * 360}`;
+  }
 }
 
-function Flight() {
-  return (
-    <>
-      <path
-        className="trail"
-        strokeDasharray="5 8"
-        strokeWidth="1.7"
-        d="M-4 333C141 414 324 267 238 218C168 178 118 370 354 170"
-      />
-      <g className="plane" strokeWidth="2">
-        <path d="M338 132 458 73 418 191 388 151 367 175 371 145Z" />
-        <path
-          d="M371 145 458 73 388 151 367 175Z"
-          fill="currentColor"
-          fillOpacity=".26"
-        />
-      </g>
-    </>
-  );
-}
-
-function Rosette() {
-  return (
-    <g className="rosette">
-      {Array.from({ length: 28 }, (_, i) => (
-        <ellipse
-          key={i}
-          cx="240"
-          cy="153"
-          rx="69"
-          ry="129"
-          transform={`rotate(${(360 * i) / 28} 240 220)`}
-        />
-      ))}
-    </g>
-  );
-}
-
-const illustrations = { projects: Blocks, blogs: Flight, sketches: Rosette };
-
-export function PageArt({ page }: { page: keyof typeof illustrations }) {
-  const Illustration = illustrations[page];
+export function PageArt({ page }: { page: Page }) {
+  const surface = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    const art = surface.current;
+    if (!art || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      art.style.setProperty("--x", (e.clientX / innerWidth - 0.5) * 8 + "%");
+      art.style.setProperty("--y", (e.clientY / innerHeight - 0.5) * 14 + "%");
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => window.removeEventListener("pointermove", move);
+  }, []);
   return (
     <svg
+      ref={surface}
       className="page-art"
       data-art={page}
-      viewBox="0 0 480 440"
+      viewBox="0 0 1000 1000"
+      preserveAspectRatio="none"
       fill="none"
       stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
       aria-hidden="true"
     >
-      <Illustration />
+      <g>
+        {Array.from({ length: 18 }, (_, i) => (
+          <path
+            key={i}
+            d={line(page, i / 17)}
+            vectorEffect="non-scaling-stroke"
+            style={{ "--line": i } as CSSProperties}
+          />
+        ))}
+      </g>
     </svg>
   );
 }
