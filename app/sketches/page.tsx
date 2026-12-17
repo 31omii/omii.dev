@@ -16,27 +16,22 @@ export const metadata = meta(
 
 function Collections() {
   return (
-    <nav aria-label="Sketch collections" className="collections grid">
+    <nav aria-label="Sketch collections" className="collections">
       {profile.sketches.map(({ id, title, works }) => (
         <Link key={id} id={id} className="collection" href={"/sketches/" + id}>
-          <span className="prints" aria-hidden="true">
-            {works
-              .slice(0, 3)
-              .reverse()
-              .map(({ src }) => (
-                <span key={src}>
-                  <Image
-                    fill
-                    loading="eager"
-                    alt=""
-                    sizes="(max-width:559px) 142px,164px"
-                    src={src}
-                    className="object-cover"
-                  />
-                </span>
-              ))}
-          </span>
           <span className="collection-title">{title}</span>
+          <span className="samples" aria-hidden="true">
+            {works.slice(0, 4).map(({ src }) => (
+              <Image
+                key={src}
+                alt=""
+                width={84}
+                height={84}
+                src={src}
+                sizes="(max-width: 620px) 46px, 84px"
+              />
+            ))}
+          </span>
         </Link>
       ))}
     </nav>

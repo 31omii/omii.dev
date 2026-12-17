@@ -276,21 +276,6 @@
     }
   }
 }
-.site:has(.sketch-gallery) {
-  padding-block: 0;
-}
-.site:has(.sketch-gallery) .mast {
-  margin-bottom: 0;
-}
-.sketch-gallery {
-  height: calc(100dvh - var(--nav-height));
-}
-.collection-heading {
-  padding-top: clamp(8px, 3vh, 28px);
-}
-.collection-heading h1 {
-  font-size: 29px;
-}
 .index-title {
   margin-bottom: 32px;
 }
