@@ -37,25 +37,48 @@ try {
     await p.evaluate(() => document.fonts.ready);
   };
   await goto("/");
-  // Check the declared timing even if the browser finishes animating before load.
-  const intro = (page) =>
-    page.locator(".home").evaluate((home) =>
-      [
-        ...home.querySelectorAll(
-          "h1, .hello, .bio p, #story, .postscript, .contact",
-        ),
-      ]
+  const icon = await p
+    .locator('link[rel="icon"][type="image/svg+xml"]')
+    .first()
+    .getAttribute("href");
+  const response = await p.request.get(new URL(icon, base).href);
+  assert.equal(response.status(), 200);
+  assert.match(response.headers()["content-type"], /image\/svg\+xml/);
+
+  // Inspect timing even on a slow machine where animations can finish before load.
+  async function checkEntrance(page) {
+    const timing = await page.locator("main h1").evaluate((heading) => {
+      const main = heading.closest("main");
+      return [...main.querySelectorAll("*")]
         .map((el) => getComputedStyle(el))
-        .filter((style) => style.animationName.includes("focus-line"))
-        .map((style) => parseFloat(style.animationDelay)),
+        .filter((style) => style.animationName === "focus-in")
+        .map((style) => [
+          parseFloat(style.animationDelay),
+          parseFloat(style.animationDuration),
+        ]);
+    });
+    if (
+      await page.evaluate(
+        () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+      )
+    ) {
+      assert.equal(timing.length, 0);
+      return;
+    }
+    assert(timing.length >= 2, page.url());
+    assert.equal(timing[0][0], 0);
+    assert(timing.at(-1)[0] > 0);
+    assert(timing.every(([delay, duration]) => delay + duration <= 1));
+  }
+  const waitForEntrance = (page) =>
+    page.waitForFunction(
+      () =>
+        !document
+          .querySelector("main")
+          .getAnimations({ subtree: true })
+          .some((a) => a.animationName === "focus-in"),
     );
-  const delays = await intro(p);
-  assert.equal(delays[0], 0);
-  assert.equal(delays.at(-1), 0.48);
-  assert.deepEqual(
-    delays,
-    [...delays].sort((a, b) => a - b),
-  );
+  await checkEntrance(p);
   const postscript = p.locator(".postscript");
   const note = await postscript.innerText();
   assert(note.startsWith("P.S."));
@@ -313,16 +336,14 @@ try {
   await p.locator("main article>a").click();
   await p.waitForURL(url("/projects"));
   await navigate("/");
-  assert.deepEqual(await intro(p), []);
+  await checkEntrance(p);
   for (const path of ["/blog", "/projects", "/sketches", "/"]) {
-    await p.locator('.mast a[href="' + path + '"]').click();
-    await p.waitForURL(url(path));
-    assert(
-      await p.evaluate(() =>
-        [...document.querySelectorAll("main,main *")].every(
-          (el) => !getComputedStyle(el).filter.includes("blur"),
-        ),
-      ),
+    await navigate(path);
+    await checkEntrance(p);
+    await waitForEntrance(p);
+    assert.equal(
+      await p.locator("main h1").evaluate((el) => getComputedStyle(el).filter),
+      "none",
     );
   }
   for (const path of [...blogs, ...projects]) {
@@ -375,6 +396,7 @@ try {
       ...sketches.map(({ id }) => "/sketches/" + id),
     ]) {
       await goto(path);
+      if (width === 1440) await checkEntrance(p);
       const geometry = await p
         .locator(".mast,main,main > :first-child")
         .evaluateAll((elements) =>
@@ -432,7 +454,8 @@ try {
           projects[0],
         ].includes(path)
       ) {
-        await p.waitForTimeout(path === "/" ? 1100 : 580);
+        await waitForEntrance(p);
+        if (path === "/") await p.waitForTimeout(350);
         await p.screenshot({
           path:
             "screenshots/" +
@@ -454,7 +477,7 @@ try {
   });
   observe(m);
   await m.goto(base);
-  assert.deepEqual(await intro(m), []);
+  await checkEntrance(m);
   const link = m.locator("button.story-link").first();
   await link.tap();
   await m.locator('[aria-hidden="false"] .story-meta').waitFor();
@@ -467,6 +490,7 @@ try {
   await workLink.tap();
   await m.waitForURL(url(destination));
   await m.goto(base + "/sketches");
+  await checkEntrance(m);
   await m.locator(`.collection[id="${sample.id}"]`).tap();
   await m.waitForURL(url(folderPath));
   await m.locator("section button").last().tap();

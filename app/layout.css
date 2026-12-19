@@ -302,62 +302,54 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* The initial homepage resolves one line at a time. Other routes use arrive. */
-  [data-intro] .home :is(h1, .hello, .bio > p, #story, .postscript, .contact) {
-    animation:
-      focus-line 1.6s cubic-bezier(0.25, 0.5, 0.6, 0.85) backwards,
-      converge 1.6s cubic-bezier(0.33, 0, 0.63, 1) backwards;
-    animation-delay: var(--delay, 0ms);
+  /* Stagger siblings, keeping the delay bounded on long lists. */
+  :where(
+      .home,
+      .index-page,
+      .reading,
+      .sketch-gallery,
+      .not-found,
+      .bio,
+      .collections
+    )
+    > :not(.bio, .collections, dialog) {
+    animation: focus-in 760ms cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+    animation-delay: calc(var(--group-delay, 0ms) + var(--row-delay, 0ms));
+
+    &:nth-child(2) {
+      --row-delay: 40ms;
+    }
+    &:nth-child(3) {
+      --row-delay: 80ms;
+    }
+    &:nth-child(4) {
+      --row-delay: 120ms;
+    }
+    &:nth-child(n + 5) {
+      --row-delay: 160ms;
+    }
   }
-  .home > p:not(.postscript) {
-    --delay: 80ms;
+  .bio,
+  .collections {
+    --group-delay: 80ms;
   }
-  .bio > p {
-    --delay: 160ms;
+  .home #story {
+    --row-delay: 180ms;
   }
-  .bio > p:nth-child(2) {
-    --delay: 240ms;
+  .home .postscript {
+    --row-delay: 210ms;
   }
-  .bio > p:nth-child(n + 3) {
-    --delay: 320ms;
+  .home .contact {
+    --row-delay: 240ms;
   }
-  #story {
-    --delay: 400ms;
-  }
-  .postscript {
-    --delay: 440ms;
-  }
-  .contact {
-    --delay: 480ms;
-  }
-  @keyframes focus-line {
+  @keyframes focus-in {
     from {
       opacity: 0;
-      filter: blur(12px);
-    }
-  }
-  @keyframes converge {
-    from {
-      text-shadow:
-        -0.09em 0 rgb(164 92 255 / 55%),
-        0.09em 0 rgb(255 95 168 / 55%);
+      filter: blur(5px);
     }
     to {
-      text-shadow:
-        0 0 transparent,
-        0 0 transparent;
-    }
-  }
-
-  .index-page,
-  .reading,
-  .sketch-gallery {
-    animation: arrive 0.32s cubic-bezier(0.21, 0.66, 0.32, 1);
-  }
-  @keyframes arrive {
-    from {
-      opacity: 0.65;
-      translate: 0 4px;
+      opacity: 1;
+      filter: blur(0);
     }
   }
 }

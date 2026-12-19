@@ -1,5 +1,4 @@
 "use client";
-import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -23,11 +22,6 @@ const pages = [
 
 export function Navigation() {
   const path = usePathname();
-
-  // Only a fresh page load should play the homepage intro.
-  useEffect(() => {
-    if (path !== "/") document.documentElement.removeAttribute("data-intro");
-  }, [path]);
 
   return (
     <header className="mast">
