@@ -68,7 +68,9 @@ try {
     assert(timing.length >= 2, page.url());
     assert.equal(timing[0][0], 0);
     assert(timing.at(-1)[0] > 0);
-    assert(timing.every(([delay, duration]) => delay + duration <= 1));
+    for (const [delay, duration] of timing) {
+      assert.equal(Math.round((delay + duration) * 1000), 1500, page.url());
+    }
   }
   const waitForEntrance = (page) =>
     page.waitForFunction(
