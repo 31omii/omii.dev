@@ -4,8 +4,6 @@
   --top: clamp(40px, 9svh, 100px);
   --gap: clamp(38px, 6svh, 64px);
   --nav-height: 44px;
-  position: relative;
-  isolation: isolate;
   min-height: 100svh;
   padding: var(--top) var(--gutter) clamp(72px, 11svh, 120px);
 }
@@ -201,60 +199,6 @@
   opacity: 1;
   translate: -50% 0;
 }
-/* Keep the flower stems in the outer margin, clear of the reading column. */
-.botanical {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  width: min(520px, 54svh, (100% - var(--column)) / 2);
-  aspect-ratio: 600 / 680;
-  z-index: -1;
-  pointer-events: none;
-  color: var(--color-ink);
-  opacity: 0.5;
-  stroke-width: 1.65;
-  transition: color 0.3s;
-}
-.botanical .veins {
-  opacity: 0.56;
-  stroke-width: 1.1;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .botanical[data-draw] :is(path, circle) {
-    stroke-dasharray: 1;
-    animation: trace var(--duration) cubic-bezier(0.3, 0.5, 0.4, 1)
-      calc(0.32s + var(--start)) both;
-  }
-  @keyframes trace {
-    from {
-      visibility: hidden;
-      stroke-dashoffset: 1;
-    }
-    to {
-      visibility: visible;
-      stroke-dashoffset: 0;
-    }
-  }
-}
-@media (min-width: 1080px) {
-  .site:has(.home) .botanical {
-    width: min(540px, 54svh, (100% - var(--column)) / 2 + 4vw);
-  }
-}
-@media (max-width: 1079px) {
-  .site {
-    --art-width: min(70vw, 31svh, 350px);
-    padding-bottom: calc(var(--art-width) * 680 / 600 + 24px);
-  }
-  .botanical {
-    position: absolute;
-    width: var(--art-width);
-    stroke-width: 2.2;
-  }
-  .site:has(.sketch-gallery) .botanical {
-    display: none;
-  }
-}
 .index-title {
   margin-bottom: 24px;
 }
@@ -358,9 +302,55 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* The initial homepage resolves one line at a time. Other routes use arrive. */
+  [data-intro] .home :is(h1, .hello, .bio > p, #story, .postscript, .contact) {
+    animation:
+      focus-line 1.6s cubic-bezier(0.25, 0.5, 0.6, 0.85) backwards,
+      converge 1.6s cubic-bezier(0.33, 0, 0.63, 1) backwards;
+    animation-delay: var(--delay, 0ms);
+  }
+  .home > p:not(.postscript) {
+    --delay: 80ms;
+  }
+  .bio > p {
+    --delay: 160ms;
+  }
+  .bio > p:nth-child(2) {
+    --delay: 240ms;
+  }
+  .bio > p:nth-child(n + 3) {
+    --delay: 320ms;
+  }
+  #story {
+    --delay: 400ms;
+  }
+  .postscript {
+    --delay: 440ms;
+  }
+  .contact {
+    --delay: 480ms;
+  }
+  @keyframes focus-line {
+    from {
+      opacity: 0;
+      filter: blur(12px);
+    }
+  }
+  @keyframes converge {
+    from {
+      text-shadow:
+        -0.09em 0 rgb(164 92 255 / 55%),
+        0.09em 0 rgb(255 95 168 / 55%);
+    }
+    to {
+      text-shadow:
+        0 0 transparent,
+        0 0 transparent;
+    }
+  }
+
   .index-page,
   .reading,
-  .home,
   .sketch-gallery {
     animation: arrive 0.32s cubic-bezier(0.21, 0.66, 0.32, 1);
   }

@@ -6,7 +6,6 @@ import "./globals.css";
 import { profile } from "@/data/profile";
 import { siteUrl } from "@/lib/site";
 import { Navigation } from "@/components/navigation";
-import { Botanical } from "@/components/botanical";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: profile.name, template: "%s · " + profile.name },
@@ -22,7 +21,7 @@ export const metadata: Metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-intro="" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -39,7 +38,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </a>
         <div className="site">
           <Navigation />
-          <Botanical />
           <main id="content">{children}</main>
         </div>
       </body>
