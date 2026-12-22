@@ -25,66 +25,123 @@ function observe(page) {
   });
 }
 try {
-  const p = await b.newPage({ viewport: { width: 1440, height: 950 } });
+  const p = await b.newPage({
+    colorScheme: "light",
+    viewport: { width: 1440, height: 950 },
+  });
   observe(p);
   const url = (path) => base + path;
-  let captureMode = false;
   const goto = async (path) => {
     const res = await p.goto(url(path));
     assert.equal(res.status(), 200, path);
     await p.evaluate(() => document.fonts.ready);
-    if (path !== "/" || p.viewportSize().width !== 1440 || captureMode) {
-      await p.waitForSelector(".curtain:not([hidden])");
-      await p.waitForFunction(
-        () =>
-          document
-            .querySelector(".curtain")
-            .getAnimations()
-            .some((a) => a.currentTime > 320) ||
-          document.querySelector(".curtain").hidden,
-      );
-      await p.keyboard.press("Escape");
-      await p.waitForSelector(".curtain", { state: "hidden" });
-    }
   };
   await goto("/");
-  await p.waitForSelector(".curtain:not([hidden])");
-  await p.waitForTimeout(720);
-  await p.screenshot({ path: "screenshots/intro.png" });
-  assert.equal(await p.locator(".flight[data-state]").count(), 0);
-  captureMode = true;
-  await p.waitForSelector(".curtain", { state: "hidden" });
-  await p.waitForFunction(
-    () =>
-      [...document.querySelectorAll(".near-wing use")].filter(
-        (el) => el.getBBox().height > 0,
-      ).length === 3,
-  );
-  assert.equal(
+  const icon = await p
+    .locator('link[rel="icon"][type="image/svg+xml"]')
+    .first()
+    .getAttribute("href");
+  const response = await p.request.get(new URL(icon, base).href);
+  assert.equal(response.status(), 200);
+  assert.match(response.headers()["content-type"], /image\/svg\+xml/);
+
+  // Inspect timing even on a slow machine where animations can finish before load.
+  async function checkEntrance(page) {
+    const timing = await page.locator("main h1").evaluate((heading) => {
+      const main = heading.closest("main");
+      return [...main.querySelectorAll("*")]
+        .map((el) => getComputedStyle(el))
+        .filter((style) => style.animationName === "focus-in")
+        .map((style) => [
+          parseFloat(style.animationDelay),
+          parseFloat(style.animationDuration),
+        ]);
+    });
+    if (
+      await page.evaluate(
+        () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+      )
+    ) {
+      assert.equal(timing.length, 0);
+      return;
+    }
+    assert(timing.length >= 2, page.url());
+    assert.equal(timing[0][0], 0);
+    assert(timing.at(-1)[0] > 0);
+    for (const [delay, duration] of timing) {
+      assert.equal(Math.round((delay + duration) * 1000), 1500, page.url());
+    }
+  }
+  const waitForEntrance = (page) =>
+    page.waitForFunction(
+      () =>
+        !document
+          .querySelector("main")
+          .getAnimations({ subtree: true })
+          .some((a) => a.animationName === "focus-in"),
+    );
+  await checkEntrance(p);
+  const postscript = p.locator(".postscript");
+  const note = await postscript.innerText();
+  assert(note.startsWith("P.S."));
+  assert(
     await p
-      .locator(".glint")
-      .first()
-      .evaluate((el) => getComputedStyle(el).animationDuration),
-    "2.3s",
+      .locator(".mast")
+      .evaluate((el) => getComputedStyle(el).borderBottomWidth === "0px"),
   );
-  const firstProject = p.locator(".project-name").first();
-  assert.equal(
-    await firstProject.evaluate(
-      (el) => getComputedStyle(el, "::after").transitionDuration,
-    ),
-    "0.44s",
-  );
-  const expanded = await firstProject.getAttribute("data-underline-expanded");
-  await p.waitForFunction(
-    (previous) =>
-      document
-        .querySelector(".project-name")
-        ?.getAttribute("data-underline-expanded") !== previous,
-    expanded,
-  );
-  await p.waitForFunction(
-    () => document.querySelectorAll(".flight[data-state]").length === 3,
-  );
+  assert.equal(await p.locator(".social a").count(), 4);
+  for (const anchor of await p.locator(".social a").all()) {
+    await anchor.hover();
+    const label = anchor.locator("span");
+    assert.equal(
+      await label.innerText(),
+      await anchor.getAttribute("aria-label"),
+    );
+    await p.waitForFunction(
+      (el) => getComputedStyle(el).opacity === "1",
+      await label.elementHandle(),
+    );
+    assert.equal(
+      await label.evaluate((el) => getComputedStyle(el).opacity),
+      "1",
+    );
+  }
+  const theme = () => p.evaluate(() => document.documentElement.dataset.theme);
+  assert.equal(await theme(), "light");
+  const positions = () =>
+    p.locator(".mast a, .theme-switch").evaluateAll((elements) =>
+      elements.map((el) => {
+        const { x, y, width } = el.getBoundingClientRect();
+        return [x, y, width];
+      }),
+    );
+  const initialHeader = await positions();
+  assert.deepEqual(await p.locator(".topnav a").allTextContents(), [
+    "Home",
+    "Projects",
+    "Blogs",
+    "Sketches",
+  ]);
+  assert.equal(await p.locator(".mast kbd, [aria-keyshortcuts]").count(), 0);
+  for (const link of await p.locator(".mast a, .theme-switch").all()) {
+    await link.hover();
+    assert.deepEqual(await positions(), initialHeader);
+  }
+  for (const key of ["p", "b", "s", "t"]) {
+    await p.keyboard.press(key);
+    assert.equal(p.url(), url("/"));
+    assert.equal(await theme(), "light");
+  }
+  await p.getByRole("button", { name: "Switch to Dark" }).click();
+  assert.equal(await theme(), "dark");
+  assert.deepEqual(await positions(), initialHeader);
+  await p.getByRole("button", { name: "Switch to Light" }).click();
+  assert.equal(await theme(), "light");
+  await p.locator(".theme-switch").click();
+  assert.equal(await theme(), "dark");
+  await goto("/");
+  assert.equal(await theme(), "dark");
+  assert.equal(await p.locator("main img").count(), 0);
   await p.locator("button[aria-expanded]").hover();
   await p.waitForSelector(".reveal");
   await p.mouse.move(1, 1);
@@ -92,23 +149,36 @@ try {
   for (const link of await p.locator(".story-link").all()) {
     await link.hover();
     await p.waitForTimeout(420);
+    assert.equal(await postscript.innerText(), note);
+    assert(await postscript.isVisible());
+    const underline = await link.evaluate(
+      (el) => getComputedStyle(el, "::after").height,
+    );
+    assert.equal(underline, "1px");
     const name = await link.innerText();
-    assert.equal(await p.locator(".vertical b").innerText(), name);
+    assert.equal(await p.locator(".story-link[data-active]").innerText(), name);
+    assert.equal(
+      await p.locator('[aria-hidden="false"] .story-meta b').innerText(),
+      name,
+    );
     assert.equal(await p.locator("#story [aria-hidden=false]").count(), 1);
     await link.focus();
     await p.keyboard.press("Escape");
-    await p.waitForSelector(".vertical", { state: "hidden" });
+    await p.waitForSelector('[aria-hidden="false"] .story-meta', {
+      state: "hidden",
+    });
   }
   await p.mouse.move(1, 1);
   await p.locator(".story-link").first().hover();
   await p.waitForTimeout(450);
+  assert.equal(await p.locator(".story-link[data-active]").count(), 1);
   await p.screenshot({ path: "screenshots/timeline.png" });
-  const press = async (k, path) => {
-    await p.keyboard.press(k);
+  const navigate = async (path) => {
+    await p.locator(`.topnav a[href="${path}"]`).click();
     await p.waitForURL(url(path));
     await p.waitForTimeout(500);
   };
-  await press("s", "/sketches");
+  await navigate("/sketches");
   assert.equal(await p.locator(".collections a").count(), sketches.length);
   assert.equal(await p.locator(".collection svg").count(), 0);
   assert.deepEqual(
@@ -126,7 +196,6 @@ try {
     await p.waitForURL(url("/sketches/" + id));
     await p.locator("section button").first().waitFor();
     assert.equal(await p.locator("section button").count(), works.length);
-    assert(!(await p.locator(".curtain").isVisible()));
     await p.locator('main a[href^="/sketches#"]').click();
     await p.waitForURL(url("/sketches#" + id));
   }
@@ -145,11 +214,11 @@ try {
     () => document.querySelector("#drawings").scrollTop > 30,
   );
   await p.locator("#drawings button:nth-child(2)[data-current=true]").waitFor();
-  assert.equal(
-    await p
-      .locator("#drawings button:nth-child(2) img")
-      .evaluate((el) => getComputedStyle(el).filter),
-    "none",
+  await p.waitForFunction(
+    () =>
+      getComputedStyle(
+        document.querySelector("#drawings button:nth-child(2) img"),
+      ).filter === "none",
   );
   await p.keyboard.press("Enter");
   await p.waitForURL(url(sample.works[1].href));
@@ -180,6 +249,20 @@ try {
   await p.locator("dialog[open]").waitFor();
   assert.equal(await p.locator("dialog p,dialog figcaption").count(), 0);
   assert(await p.locator("dialog img").getAttribute("alt"));
+  assert(
+    await p
+      .locator("dialog")
+      .evaluate((el) =>
+        getComputedStyle(el, "::backdrop").backdropFilter.includes("blur"),
+      ),
+  );
+  assert.equal(
+    await p.locator("dialog img").evaluate((el) => getComputedStyle(el).filter),
+    "none",
+  );
+  await p.locator("dialog img").evaluate((el) => el.decode());
+  await p.waitForTimeout(320);
+  await p.screenshot({ path: "screenshots/drawing-viewer.png" });
   await p.keyboard.press("ArrowLeft");
   await p.waitForURL(url(sample.works[sample.works.length - 1].href));
   await p.keyboard.press("ArrowRight");
@@ -192,13 +275,21 @@ try {
   await p.keyboard.press("ArrowLeft");
   await p.keyboard.press("Escape");
   await p.locator("dialog").waitFor({ state: "hidden" });
-  await press("b", "/blog");
+  await navigate("/blog");
+  assert.equal(await p.locator("h1").innerText(), "Blogs");
+  await p.keyboard.press("h");
+  assert.equal(p.url(), url("/blog"));
+  const dateFont = await p
+    .locator("article time")
+    .first()
+    .evaluate((el) => getComputedStyle(el).fontFamily);
+  assert.match(dateFont, /^"?SF Mono"?/);
   const blogs = await p
     .locator("article h2 a")
     .evaluateAll((a) => a.map((x) => x.getAttribute("href")));
   assert(blogs.length > 0 && !blogs.includes("/blog/draft"));
   const dates = await p
-    .locator("time")
+    .locator("article time")
     .evaluateAll((ts) => ts.map((t) => t.dateTime));
   assert.deepEqual(dates, [...dates].sort().reverse());
   await p.locator("article h2 a").first().click();
@@ -211,8 +302,10 @@ try {
     submit = p.locator("form button");
   assert(await submit.isDisabled());
   await ta.focus();
-  await p.keyboard.type("hbps");
-  assert.equal(await ta.inputValue(), "hbps");
+  const beforeTyping = await theme();
+  await p.keyboard.type("hbpst");
+  assert.equal(await ta.inputValue(), "hbpst");
+  assert.equal(await theme(), beforeTyping);
   assert.equal(p.url(), url(blogs[0]));
   if (process.env.TEST_LOCAL_INBOX === "1") {
     const response = p.waitForResponse((r) =>
@@ -226,15 +319,7 @@ try {
   }
   await p.locator("main article>a").first().click();
   await p.waitForURL(url("/blog"));
-  await press("p", "/projects");
-  const background = p.locator("canvas.waves");
-  await background.waitFor();
-  const initial = await background.evaluate((canvas) => canvas.toDataURL());
-  await p.mouse.move(1350, 920);
-  await p.waitForTimeout(450);
-  assert(
-    (await background.evaluate((canvas) => canvas.toDataURL())) !== initial,
-  );
+  await navigate("/projects");
   const projects = await p
     .locator("article h2 a")
     .evaluateAll((a) => a.map((x) => x.getAttribute("href")));
@@ -252,32 +337,16 @@ try {
   }
   await p.locator("main article>a").click();
   await p.waitForURL(url("/projects"));
-  await press("h", "/");
-  assert(!(await p.locator(".curtain").isVisible()));
-  for (const ignoreCache of [false, true]) {
-    const cdp = await p.context().newCDPSession(p);
-    await Promise.all([
-      p.waitForEvent("domcontentloaded"),
-      cdp.send("Page.reload", { ignoreCache }),
-    ]);
-    await p.locator(".curtain:not([hidden]) .kick").waitFor();
-    assert.equal(await p.locator(".curtain .signature").count(), 0);
-    await p.waitForTimeout(650);
-    await p.keyboard.press("Escape");
-    await p.waitForSelector(".curtain", { state: "hidden" });
-    await cdp.detach();
-  }
+  await navigate("/");
+  await checkEntrance(p);
   for (const path of ["/blog", "/projects", "/sketches", "/"]) {
-    await p.locator('.topnav a[href="' + path + '"]').click();
-    await p.waitForURL(url(path));
-    assert(
-      await p.evaluate(() =>
-        [...document.querySelectorAll("main,main *")].every(
-          (el) => !getComputedStyle(el).filter.includes("blur"),
-        ),
-      ),
+    await navigate(path);
+    await checkEntrance(p);
+    await waitForEntrance(p);
+    assert.equal(
+      await p.locator("main h1").evaluate((el) => getComputedStyle(el).filter),
+      "none",
     );
-    assert(!(await p.locator(".curtain").isVisible()));
   }
   for (const path of [...blogs, ...projects]) {
     await goto(path);
@@ -318,6 +387,7 @@ try {
       width,
       height: width === 390 ? 844 : width === 768 ? 1024 : 950,
     });
+    let layout;
     for (const path of [
       "/",
       "/blog",
@@ -328,6 +398,48 @@ try {
       ...sketches.map(({ id }) => "/sketches/" + id),
     ]) {
       await goto(path);
+      if (width === 1440) await checkEntrance(p);
+      const geometry = await p
+        .locator(".mast,main,main > :first-child")
+        .evaluateAll((elements) =>
+          elements.map((el) => {
+            const { x, width } = el.getBoundingClientRect();
+            return [x, width, el.offsetTop];
+          }),
+        );
+      layout ??= geometry;
+      assert.deepEqual(geometry, layout, width + " layout " + path);
+      const [left, columnWidth] = geometry[1];
+      // The browser reserves a stable scrollbar gutter outside the body.
+      const pageWidth = await p.evaluate(() => document.body.clientWidth);
+      assert(
+        Math.abs(left * 2 + columnWidth - pageWidth) < 1,
+        "Centered column on " + path,
+      );
+      assert.equal(geometry[0][0], left);
+      assert.equal(geometry[0][1], columnWidth);
+      assert(
+        await p.getByRole("link", { name: "Home", exact: true }).isVisible(),
+      );
+      assert.equal(await p.locator(".topnav a[aria-current]").count(), 1);
+      if (path === "/") {
+        const name = await p.locator("main h1").boundingBox();
+        const nav = await p.locator(".topnav").boundingBox();
+        assert(name.x === nav.x && name.y >= nav.y + nav.height + 24);
+        assert.equal(await p.locator(".bio a").count(), 2);
+        await p.locator(".theme-switch").click();
+        await p.mouse.move(0, 0);
+        await p.waitForFunction(
+          () =>
+            document.querySelector(".home").getAnimations({ subtree: true })
+              .length === 0,
+        );
+        await p.screenshot({
+          path: "screenshots/light-" + width + ".png",
+          fullPage: true,
+        });
+        await p.locator(".theme-switch").click();
+      }
       assert(
         await p.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -344,7 +456,8 @@ try {
           projects[0],
         ].includes(path)
       ) {
-        await p.waitForTimeout(path === "/" ? 1100 : 580);
+        await waitForEntrance(p);
+        if (path === "/") await p.waitForTimeout(350);
         await p.screenshot({
           path:
             "screenshots/" +
@@ -366,18 +479,20 @@ try {
   });
   observe(m);
   await m.goto(base);
-  await m.waitForTimeout(800);
-  assert(!(await m.locator(".curtain").isVisible()));
+  await checkEntrance(m);
   const link = m.locator("button.story-link").first();
   await link.tap();
-  await m.locator(".vertical").waitFor();
+  await m.locator('[aria-hidden="false"] .story-meta').waitFor();
   await link.tap();
-  await m.locator(".vertical").waitFor({ state: "hidden" });
-  const featured = m.locator(".project-link").first();
-  const destination = await featured.getAttribute("href");
-  await featured.tap();
+  await m
+    .locator('[aria-hidden="false"] .story-meta')
+    .waitFor({ state: "hidden" });
+  const workLink = m.locator("a.story-link").first();
+  const destination = await workLink.getAttribute("href");
+  await workLink.tap();
   await m.waitForURL(url(destination));
   await m.goto(base + "/sketches");
+  await checkEntrance(m);
   await m.locator(`.collection[id="${sample.id}"]`).tap();
   await m.waitForURL(url(folderPath));
   await m.locator("section button").last().tap();
@@ -386,10 +501,12 @@ try {
     await m.locator("dialog img").getAttribute("src"),
     sample.works.at(-1).src,
   );
-  await m.getByText("close ×").tap();
+  await m.getByRole("button", { name: "Close viewer" }).tap();
+  await m.locator("dialog").waitFor({ state: "hidden" });
   await m.goto(base + "/");
-  await m.locator('[data-perch="photo-0"] a').tap();
-  await m.locator("dialog[open]").waitFor();
+  await m.locator('.topnav a[href="/sketches"]').tap();
+  await m.waitForURL(url("/sketches"));
+  await m.locator(".collections").waitFor();
   assert.deepEqual(errors, []);
   console.log("All checks passed");
 } finally {

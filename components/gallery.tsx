@@ -1,16 +1,20 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, type CSSProperties } from "react";
 import type { Collection } from "@/data/sketches";
-function Arrow({ back = false }: { back?: boolean }) {
+function Arrow({ direction }: { direction: "up" | "down" | "left" | "right" }) {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 20 20"
       width="19"
       height="19"
-      className={back ? "-rotate-90" : "rotate-90"}
+      className={
+        { up: "-rotate-90", down: "rotate-90", left: "rotate-180", right: "" }[
+          direction
+        ]
+      }
       fill="none"
       stroke="currentColor"
       strokeWidth="1.45"
@@ -193,32 +197,27 @@ export function Gallery({ group }: { group: Collection }) {
   return (
     <div className="sketch-gallery">
       <div className="collection-heading">
-        <Link
-          className="text-zinc-500 hover:text-black"
-          href={"/sketches#" + group.id}
-        >
-          ← all sketches
+        <Link aria-label="Back to sketches" href={"/sketches#" + group.id}>
+          <Arrow direction="left" />
         </Link>
-        <div className="mt-3 flex items-center justify-between gap-2">
-          <h1 className="text-2xl font-medium tracking-tight">{group.title}</h1>
-          <div className="sketch-controls">
-            <button
-              aria-label="Scroll sketches up"
-              aria-controls="drawings"
-              disabled={active === 0}
-              onClick={() => stripRef.current && browse(stripRef.current, -1)}
-            >
-              <Arrow back />
-            </button>
-            <button
-              aria-label="Scroll sketches down"
-              aria-controls="drawings"
-              disabled={active === works.length - 1}
-              onClick={() => stripRef.current && browse(stripRef.current, 1)}
-            >
-              <Arrow />
-            </button>
-          </div>
+        <h1>{group.title}</h1>
+        <div className="sketch-controls">
+          <button
+            aria-label="Scroll sketches up"
+            aria-controls="drawings"
+            disabled={active === 0}
+            onClick={() => stripRef.current && browse(stripRef.current, -1)}
+          >
+            <Arrow direction="up" />
+          </button>
+          <button
+            aria-label="Scroll sketches down"
+            aria-controls="drawings"
+            disabled={active === works.length - 1}
+            onClick={() => stripRef.current && browse(stripRef.current, 1)}
+          >
+            <Arrow direction="down" />
+          </button>
         </div>
       </div>
       <div className="sketch-window">
@@ -253,7 +252,12 @@ export function Gallery({ group }: { group: Collection }) {
       <dialog
         ref={modal}
         aria-label="Drawing viewer"
-        className="m-auto w-fit max-w-full bg-transparent text-white backdrop:bg-[#0e0d0ccc] backdrop:backdrop-blur-xl"
+        className="viewer"
+        style={
+          item
+            ? ({ "--wash": 'url("' + item.src + '")' } as CSSProperties)
+            : undefined
+        }
         onClose={() => {
           if (stripRef.current && selected !== null)
             scrollToPrint(stripRef.current, selected, true, true);
@@ -281,32 +285,60 @@ export function Gallery({ group }: { group: Collection }) {
           touch.current = null;
         }}
       >
-        <div className="mx-auto flex w-[min(92vw,850px)] items-center justify-between py-3 text-sm">
-          <span aria-live="polite">
-            {group.title} &nbsp; {selected === null ? 0 : selected + 1} /{" "}
-            {works.length}
-          </span>
-          <div className="flex gap-4 sm:gap-6">
-            <button aria-label="Previous drawing" onClick={() => move(-1)}>
-              ←
-            </button>
-            <button aria-label="Next drawing" onClick={() => move(1)}>
-              →
-            </button>
-            <button onClick={() => modal.current?.close()}>close ×</button>
-          </div>
-        </div>
-        <div className="relative h-[min(calc(100dvh-5rem),1050px)]">
-          {item && (
-            <Image
-              unoptimized
-              fill
-              className="object-contain"
-              alt={item.alt}
-              src={item.src}
-            />
-          )}
-        </div>
+        <button
+          aria-label="Close viewer"
+          className="dismiss"
+          onClick={() => modal.current?.close()}
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            aria-hidden
+          >
+            <path d="M5 5l14 14M5 19 19 5" />
+          </svg>
+        </button>
+        <button
+          className="previous"
+          aria-label="Previous drawing"
+          onClick={() => move(-1)}
+        >
+          <Arrow direction="left" />
+        </button>
+        {item && (
+          <Image
+            key={item.src}
+            unoptimized
+            loading="eager"
+            width={1200}
+            height={1600}
+            src={item.src}
+            alt={item.alt}
+          />
+        )}
+        <span className="sr-only" aria-live="polite">
+          {item &&
+            selected !== null &&
+            group.title +
+              ", " +
+              (selected + 1) +
+              " of " +
+              works.length +
+              ". " +
+              item.alt}
+        </span>
+        <button
+          className="next"
+          aria-label="Next drawing"
+          onClick={() => move(1)}
+        >
+          <Arrow direction="right" />
+        </button>
       </dialog>
     </div>
   );

@@ -1,0 +1,359 @@
+.site {
+  --column: 640px;
+  --gutter: clamp(18px, 6vw, 40px);
+  --top: clamp(40px, 9svh, 100px);
+  --gap: clamp(38px, 6svh, 64px);
+  --nav-height: 44px;
+  min-height: 100svh;
+  padding: var(--top) var(--gutter) clamp(72px, 11svh, 120px);
+}
+.site main,
+.mast {
+  max-width: var(--column);
+  margin-inline: auto;
+}
+.mast {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  margin-bottom: var(--gap);
+  background: color-mix(in srgb, var(--color-paper) 94%, transparent);
+  backdrop-filter: blur(14px);
+  transition: background-color 0.3s;
+}
+.home h1,
+.index-title,
+.reading h1,
+.collection-heading h1 {
+  color: var(--color-ink);
+  font: 430 clamp(24px, 4vw, 28px)/1.3 var(--font-sans);
+  letter-spacing: -0.03em;
+}
+.home h1 {
+  margin-bottom: 8px;
+}
+.topnav,
+.theme-switch,
+.social {
+  display: flex;
+  align-items: center;
+}
+.topnav {
+  height: var(--nav-height);
+  gap: clamp(14px, 4vw, 28px);
+  color: var(--color-zinc-500);
+  font-size: clamp(14px, 3.9vw, 16px);
+}
+.topnav a {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+}
+.mast a,
+.social a,
+.theme-switch {
+  position: relative;
+  transition: color 0.22s;
+  white-space: nowrap;
+}
+.topnav a[aria-current] {
+  color: var(--color-ink);
+}
+.mast :is(a, button):is(:hover, :focus-visible),
+.social a:is(:hover, :focus-visible) {
+  color: var(--color-pen);
+}
+.theme-switch {
+  margin-left: auto;
+  margin-right: -10px;
+  justify-content: center;
+  width: 38px;
+  height: 100%;
+}
+.theme-switch svg {
+  width: 1.1em;
+  height: 1.1em;
+  transition: rotate 0.36s;
+}
+.theme-switch:hover svg {
+  rotate: 20deg;
+}
+:root:not([data-theme="light"]) .moon,
+:root[data-theme="light"] .sun {
+  display: none;
+}
+.home {
+  color: var(--color-zinc-600);
+  font: 400 clamp(20px, 4vw, 27px)/1.35 var(--font-sans);
+  letter-spacing: -0.025em;
+}
+.hello {
+  margin-bottom: 28px;
+}
+.postscript {
+  color: var(--color-zinc-500);
+  font-size: clamp(14px, 1.12vw, 16px);
+  margin-top: 0.5em;
+  line-height: 1.45;
+}
+.postscript-lead {
+  color: var(--color-ink);
+}
+.trigger,
+.story-link,
+.reading .prose a {
+  color: var(--color-ink);
+  position: relative;
+  transition: color 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.story-link {
+  white-space: nowrap;
+}
+.story-link::after,
+.trigger::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.08em;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 1.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.story-link[data-active],
+.trigger[aria-expanded="true"] {
+  color: var(--color-pen);
+}
+.story-link[data-active]::after,
+.trigger[aria-expanded="true"]::after {
+  transform-origin: left;
+  transform: scaleX(1);
+}
+.reading .prose a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.reading .prose a:hover {
+  color: var(--color-pen);
+}
+#story {
+  margin-top: 28px;
+  font-size: clamp(15px, 1.25vw, 17px);
+  line-height: 1.48;
+  color: var(--color-zinc-500);
+}
+.story-panels {
+  position: relative;
+  overflow: hidden;
+}
+.story-meta,
+.index-no {
+  letter-spacing: normal;
+}
+.story-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font: 13px/1.45 var(--font-mono);
+  margin-bottom: 7px;
+}
+.story-meta b {
+  color: var(--color-pen);
+  font-weight: 500;
+}
+.contact {
+  margin-top: 36px;
+  font-size: 16px;
+}
+.social {
+  gap: 13px;
+  margin-left: -9px;
+  color: var(--color-zinc-600);
+}
+.social a {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+.social svg {
+  transition: translate 0.25s;
+}
+.social a:is(:hover, :focus-visible) svg {
+  translate: 0 -2px;
+}
+.social span {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  pointer-events: none;
+  font: 13px var(--font-sans);
+  letter-spacing: 0;
+  opacity: 0;
+  translate: -50% -4px;
+  transition:
+    opacity 0.2s,
+    translate 0.2s;
+}
+.social a:is(:hover, :focus-visible) span {
+  opacity: 1;
+  translate: -50% 0;
+}
+.index-title {
+  margin-bottom: 24px;
+}
+.index-intro {
+  font-size: 16px;
+  color: var(--color-zinc-600);
+  margin-bottom: 36px;
+}
+.index-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 24px;
+  align-items: baseline;
+  gap: 16px;
+  border-top: 1px solid var(--color-rule);
+  padding: 21px 0;
+  position: relative;
+}
+.index-row:last-child {
+  border-bottom: 1px solid var(--color-rule);
+}
+.index-no,
+.index-row time {
+  font: 13px/1.4 var(--font-mono);
+  color: var(--color-zinc-500);
+}
+.index-row.post {
+  grid-template-columns: 1fr 24px;
+  gap: 10px;
+}
+.index-row.post > div {
+  grid-row: 2;
+  grid-column: 1/-1;
+}
+.index-row h2 {
+  font-size: 17px;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  transition: color 0.25s;
+}
+.index-row p {
+  max-width: 56ch;
+  font-size: 14px;
+  line-height: 1.58;
+  color: var(--color-zinc-600);
+  margin-top: 6px;
+  text-wrap: pretty;
+}
+.index-row a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.index-arrow {
+  font: 19px Arial;
+  color: var(--color-zinc-500);
+  transition:
+    transform 0.25s,
+    color 0.25s;
+}
+.index-row:is(:hover, :focus-within) .index-arrow {
+  transform: translate(3px, -3px);
+}
+.index-row:is(:hover, :focus-within) :is(h2, .index-arrow) {
+  color: var(--color-pen);
+}
+.reading {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.reading h1 {
+  font-size: clamp(28px, 3vw, 39px);
+  text-wrap: balance;
+}
+.reading section h2 {
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  .bio p {
+    text-wrap: balance;
+  }
+  .bio p + p {
+    margin-top: 8px;
+  }
+  .site {
+    --top: clamp(20px, 5svh, 40px);
+    --gap: 32px;
+  }
+  .social {
+    gap: 10px;
+  }
+  .index-row {
+    gap: 8px;
+  }
+}
+@media (max-width: 359px) {
+  .topnav {
+    gap: 11px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep the stagger inside the same 1.5s entrance on every page. */
+  :where(
+      .home,
+      .index-page,
+      .reading,
+      .sketch-gallery,
+      .not-found,
+      .bio,
+      .collections
+    )
+    > :not(.bio, .collections, dialog) {
+    --delay: calc(var(--group-delay, 0ms) + var(--row-delay, 0ms));
+    animation: focus-in calc(1.5s - var(--delay))
+      cubic-bezier(0.22, 0.61, 0.36, 1) var(--delay) backwards;
+
+    &:nth-child(2) {
+      --row-delay: 40ms;
+    }
+    &:nth-child(3) {
+      --row-delay: 80ms;
+    }
+    &:nth-child(4) {
+      --row-delay: 120ms;
+    }
+    &:nth-child(n + 5) {
+      --row-delay: 160ms;
+    }
+  }
+  .bio,
+  .collections {
+    --group-delay: 80ms;
+  }
+  .home #story {
+    --row-delay: 180ms;
+  }
+  .home .postscript {
+    --row-delay: 210ms;
+  }
+  .home .contact {
+    --row-delay: 240ms;
+  }
+  @keyframes focus-in {
+    from {
+      opacity: 0;
+      filter: blur(5px);
+    }
+    to {
+      opacity: 1;
+      filter: blur(0);
+    }
+  }
+}

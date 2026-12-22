@@ -15,26 +15,22 @@ export const metadata = meta(
 
 function Collections() {
   return (
-    <nav aria-label="Sketch collections" className="collections grid">
+    <nav aria-label="Sketch collections" className="collections">
       {profile.sketches.map(({ id, title, works }) => (
         <Link key={id} id={id} className="collection" href={"/sketches/" + id}>
-          <span className="prints" aria-hidden="true">
-            {works
-              .slice(0, 3)
-              .reverse()
-              .map(({ src }) => (
-                <span key={src}>
-                  <Image
-                    fill
-                    alt=""
-                    sizes="(max-width:559px) 112px,164px"
-                    src={src}
-                    className="object-cover"
-                  />
-                </span>
-              ))}
-          </span>
           <span className="collection-title">{title}</span>
+          <span className="samples" aria-hidden="true">
+            {works.slice(0, 4).map(({ src }) => (
+              <Image
+                key={src}
+                alt=""
+                width={84}
+                height={84}
+                src={src}
+                sizes="(max-width: 620px) 46px, 84px"
+              />
+            ))}
+          </span>
         </Link>
       ))}
     </nav>
@@ -42,22 +38,22 @@ function Collections() {
 }
 export default function Sketches() {
   return (
-    <div className="max-w-2xl py-8">
-      <h1 className="mb-4 text-2xl font-medium tracking-tight">sketches</h1>
-      <figure className="text-sm text-zinc-500 text-pretty">
+    <div className="index-page">
+      <h1 className="index-title">Sketches</h1>
+      <figure className="index-intro text-pretty">
         <blockquote>
           “Mujhko marne ke baad famous karke Van Gogh banaalo”
         </blockquote>
-        <figcaption className="mt-1 text-xs">
+        <figcaption className="mt-2 text-sm">
           —{" "}
           <a
-            className="underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-zinc-950 hover:decoration-current"
+            className="transition-colors hover:text-pen underline-offset-4 hover:underline"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Yashraj on Apple Music"
             href="https://music.apple.com/in/artist/yashraj/1530263031"
           >
-            yashraj
+            Yashraj
           </a>
         </figcaption>
       </figure>

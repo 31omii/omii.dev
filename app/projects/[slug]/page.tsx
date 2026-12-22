@@ -22,37 +22,28 @@ export default async function Detail({ params }: Props) {
     prev = projects[index - 1],
     next = projects[index + 1];
   return (
-    <article className="flex flex-col py-8">
+    <article className="reading flex flex-col">
       <Back />
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <h1 className="text-4xl text-black">{p.name}</h1>
-        <span
-          className={
-            "rounded-sm border px-1.5 py-0.5 text-[10px] " +
-            (["done", "live"].includes(p.status)
-              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-              : "border-zinc-300 text-zinc-600")
-          }
-        >
-          {p.status}
-        </span>
+        <h1>{p.name}</h1>
+        <span className="text-sm text-zinc-500">{p.status}</span>
       </div>
-      <p className="mb-8 max-w-2xl text-base leading-relaxed text-zinc-600">
+      <p className="mb-8 text-base leading-relaxed text-zinc-600">
         {p.description}
       </p>
-      <dl className="mb-8 grid max-w-2xl gap-x-6 gap-y-3 border-y border-zinc-200 py-4 text-sm sm:grid-cols-2">
+      <dl className="mb-8 grid gap-x-6 gap-y-3 border-y border-zinc-200 py-4 text-sm sm:grid-cols-2">
         {[
           ["type", p.type],
           ["for", p.audience],
         ].map(([label, value]) => (
           <div key={label} className="flex min-w-0 gap-3">
-            <dt className="w-16 shrink-0 text-zinc-400">{label}</dt>
+            <dt className="w-16 shrink-0 text-pen">{label}</dt>
             <dd className="text-zinc-600">{value}</dd>
           </div>
         ))}
       </dl>
       <section className="mb-8">
-        <h2 className="mb-3 text-lg text-black">what it does</h2>
+        <h2 className="mb-3 text-lg text-ink">what it does</h2>
         <ul className="space-y-2 text-sm text-zinc-600">
           {p.features.map((f) => (
             <li key={f} className="flex gap-2">
@@ -63,8 +54,8 @@ export default async function Detail({ params }: Props) {
         </ul>
       </section>
       {p.stack.length > 0 && (
-        <details className="group mb-8 max-w-2xl border-y border-zinc-200 py-3">
-          <summary className="list-none text-sm text-zinc-600 transition-colors hover:text-zinc-950">
+        <details className="group mb-8 border-y border-zinc-200 py-3">
+          <summary className="list-none text-sm text-zinc-600 transition-colors hover:text-pen">
             <span className="mr-2 inline-block transition-transform group-open:rotate-90">
               ›
             </span>
@@ -92,7 +83,7 @@ export default async function Detail({ params }: Props) {
               url && (
                 <a
                   key={label}
-                  className="flex items-center gap-1 text-zinc-700 hover:text-zinc-950"
+                  className="flex items-center gap-1 text-zinc-700 hover:text-pen transition-colors"
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -112,12 +103,12 @@ export default async function Detail({ params }: Props) {
       )}
       <nav
         aria-label="Other projects"
-        className="mt-12 flex max-w-2xl justify-between border-t border-zinc-200 pt-5 text-xs text-zinc-500"
+        className="mt-12 flex justify-between border-t border-zinc-200 pt-5 text-xs text-zinc-500"
       >
         {prev && (
           <Link
             rel="prev"
-            className="hover:text-zinc-950"
+            className="hover:text-pen transition-colors"
             href={"/projects/" + prev.slug}
           >
             ← {prev.name}
@@ -126,7 +117,7 @@ export default async function Detail({ params }: Props) {
         {next && (
           <Link
             rel="next"
-            className="ml-auto hover:text-zinc-950"
+            className="ml-auto hover:text-pen transition-colors"
             href={"/projects/" + next.slug}
           >
             {next.name} →

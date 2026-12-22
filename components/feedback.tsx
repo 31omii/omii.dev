@@ -55,7 +55,7 @@ export function Feedback({ slug, email }: { slug: string; email: string }) {
       />
       <button
         disabled={busy || !value.trim()}
-        className="mt-3 rounded-sm border border-zinc-300 px-4 py-2 text-sm text-zinc-700 transition-colors hover:border-zinc-500 disabled:cursor-not-allowed disabled:opacity-30"
+        className="mt-3 rounded-sm border border-zinc-300 px-4 py-2 text-sm text-zinc-700 transition-colors enabled:hover:border-pen enabled:hover:text-pen disabled:cursor-not-allowed disabled:opacity-30"
       >
         {busy ? "sending…" : "fight me →"}
       </button>

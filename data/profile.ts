@@ -1,5 +1,5 @@
 import { projects } from "./projects";
-import { sketches, photos } from "./sketches";
+import { sketches } from "./sketches";
 export type Story = {
   name: string;
   period: string;
@@ -12,68 +12,76 @@ export const profile = {
   name: "Sarthak Jogdand",
   age: "" as string | number,
   description:
-    "Sarthak Jogdand, a robotics student in Pune. Computer vision, coding agents, a little Formula 1 and some sketches.",
-  intro: "i like figuring out how things",
-  trigger: "work",
-  roles:
-    "robots, language models, and whatever ferrari are doing with their pit stops.",
+    "Sarthak Jogdand — building coding agents, computer vision pipelines and robotic systems. Open to robotics & AI engineering roles.",
+  intro: "mostly running on",
+  triggers: [
+    {
+      label: "curiosity",
+      text: "how coding agents, neural nets, vision models, LLMs work under the hood?",
+    },
+    {
+      label: "dopamine",
+      text: "cricket/football · sketching/reading",
+    },
+  ],
   current: {
-    name: "myPie",
-    prefix: "working on",
-    suffix: "— a coding agent for my terminal.",
-    period: "personal project",
-    href: "/projects/mypie",
+    name: "BARC",
+    prefix: "intern at",
+    suffix: ", building a robotic wheelchair.",
+    period: "mumbai · present",
     paragraphs: [
-      "i wanted to see what happens between asking an agent a question and getting an answer back.",
-      "so i built the bit in the middle. myPie can look around a repo, read a file, ask for another one and keep going.",
-      "if it wants to run a shell command, it has to ask me first.",
+      "Interning at Bhabha Atomic Research Centre in Mumbai.",
+      "Designing and developing proof-of-concept hardware for an indigenous robotic wheelchair system.",
     ],
   } as Story,
   experience: [
     {
-      name: "CSIR–IMMT",
-      prefix: "spent the summer at",
-      suffix: "in bhubaneswar, watching metal cool down.",
-      period: "may – jul 2026",
+      name: "CSIR-IMMT",
+      prefix: "prev at",
+      suffix: ", classifying metals with CNNs.",
+      period: "may - jul 2026",
       href: "/projects/thermal-metals",
       paragraphs: [
-        "i was a research intern at the institute of minerals and materials technology.",
-        "we had thermal images of six different metals. the question was whether a model could tell them apart by how they cooled.",
-        "the tricky bit was keeping almost identical frames out of the test set.",
+        "Research intern at IMMT, Bhubaneswar.",
+        "Trained CNNs on thermal cooling sequences for six metals, keeping near-duplicate frames out of the test split.",
       ],
     },
   ] as Story[],
-  education: {
-    name: "RSCOE",
-    prefix: "studying automation & robotics at",
-    suffix: "in pune. class of ’27.",
-    period: "class of 2027",
-    paragraphs: [
-      "i’m doing a b.tech in automation and robotics at jspm’s rajarshi shahu college of engineering, with a minor in computer science.",
-      "one project brought both together. i worked on the vision system for a six-legged robot.",
-      "grass, sand, rocks or marsh. four options, and somehow the ground still finds ways to be confusing.",
-    ],
-  } as Story | null,
-  sketchIntro: "i draw too. here are a few of my",
-  sketchOutro: "of naruto, jujutsu kaisen and whatever ends up in the margins.",
+  shorts: [
+    {
+      name: "myPie",
+      prefix: "built",
+      suffix: " a command line coding agent",
+      period: "completed",
+      href: "/projects/mypie",
+      paragraphs: [
+        "A Python terminal coding agent built from scratch: streaming CLI, six tools, multi-provider support.",
+        "Reads and edits repos freely; shell commands still ask first.",
+      ],
+    },
+    
+    {
+      name: "cloud-agent",
+      prefix: "and building",
+      suffix: ".",
+      period: "in progress",
+      href: "/projects/cloud-agent",
+      paragraphs: [
+        "Background coding agent that edits repos, runs tests and opens draft PRs inside isolated Docker sandboxes.",
+        "FastAPI, SQLite, live event streaming, Python LSP and approval gates before touching GitHub.",
+      ],
+    },
+  ] as Story[],
+  education: null as Story | null,
   instagramNote: "",
   instagramLabel: "instagram",
-  projectsIntro: "other projects include",
-  projectsHeading: "some things i wanted to understand, so i built them.",
+  projectsHeading: "Some things I wanted to understand, so I built them.",
   projects,
   sketches,
-  featured: ["f1-leaderboard", "path-planning"],
-  about: [
-    "i wanted to see how much a pit stop changes a race. that meant going through lap times, tyre compounds and weather data. a fairly good excuse to watch more f1.",
-    "sometimes i open my notes looking for a formula and find gojo instead.",
-  ],
-  interests: "also into cricket and f1.",
-  footer: "p.s. yes, i still think ferrari have a chance.",
+  footer: "p.s. this should get me a job",
   email: "theomiipatil@gmail.com",
   github: "https://github.com/31omii",
   linkedin: "https://www.linkedin.com/in/31sarthak/",
   x: "https://x.com/31omii",
-  xLabel: "@31omii",
   instagram: "",
-  photos,
 };
