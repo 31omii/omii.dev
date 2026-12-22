@@ -96,12 +96,15 @@
   margin-top: 0.5em;
   line-height: 1.45;
 }
+.postscript-lead {
+  color: var(--color-ink);
+}
 .trigger,
 .story-link,
 .reading .prose a {
   color: var(--color-ink);
   position: relative;
-  transition: color 0.24s;
+  transition: color 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 .story-link {
   white-space: nowrap;
@@ -117,7 +120,7 @@
   background: currentColor;
   transform: scaleX(0);
   transform-origin: right;
-  transition: transform 0.28s cubic-bezier(0.22, 0.65, 0.28, 1);
+  transition: transform 1.5s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 .story-link[data-active],
 .trigger[aria-expanded="true"] {

@@ -12,12 +12,20 @@ export default function Home() {
     <div className="home">
       <h1>{profile.name}</h1>
       <p className="hello">
-        {profile.intro}{" "}
-        <Curiosity trigger={profile.trigger} roles={profile.roles} />
+        <Curiosity intro={profile.intro} triggers={profile.triggers} />
       </p>
       {profile.age !== "" && <p>{profile.age} years old</p>}
-      <HomeStory work={work} about={[profile.interests]} />
-      <p className="postscript">{profile.footer}</p>
+      <HomeStory work={work} shorts={profile.shorts} />
+      <p className="postscript">
+        {profile.footer.startsWith("p.s. ") ? (
+          <>
+            <span className="postscript-lead">p.s.</span>{" "}
+            {profile.footer.slice(5)}
+          </>
+        ) : (
+          profile.footer
+        )}
+      </p>
       <footer className="contact">
         <Social />
         {profile.instagramNote && (
