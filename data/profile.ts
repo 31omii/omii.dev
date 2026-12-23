@@ -59,7 +59,7 @@ export const profile = {
         "Reads and edits repos freely; shell commands still ask first.",
       ],
     },
-    
+
     {
       name: "cloud-agent",
       prefix: "and building",
