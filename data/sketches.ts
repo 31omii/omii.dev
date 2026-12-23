@@ -21,12 +21,36 @@ function folder(id: string, title: string, descriptions: string[]): Collection {
 }
 export const sketches = [
   folder("naruto", "Naruto", [
-
+    "Kakashi and Obito in blue and red",
+    "Itachi and the Sharingan in red pencil",
+    "Naruto and Kurama",
+    "Kakashi in motion, black ink",
+    "A circle of Sharingan eyes",
+    "Two generations of Kakashi",
+    "Itachi in charcoal and scarlet",
+    "Naruto with a bowl of ramen",
+    "A shinobi selfie in red and black",
   ]),
   folder("jjk", "Jujutsu Kaisen", [
-
+    "Gojo in blue, black and red",
+    "Yuta and Rika",
+    "Gojo in round glasses",
+    "Megumi and Mahoraga",
+    "Megumi in shadow",
+    "Sukuna, with pencils in the foreground",
+    "Gojo smiling",
+    "Maki with her glasses",
   ]),
   folder("doodles", "Doodles", [
-
+    "Colour, flowers and a skateboard",
+    "A yellow puffer and a blue deck",
+    "Red stripes and blue goggles",
+    "A page full of little faces",
+    "A bucket hat and a tiny cloud",
+    "A crowd under a cloud",
+    "A pencil tucked into curly hair",
+    "At the laptop",
+    "A bucket hat and a laptop",
+    "Sunglasses and a peace sign",
   ]),
 ];
